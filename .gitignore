@@ -1,0 +1,8 @@
+# Binary build output (dirilis lewat GitHub Releases)
+*.exe
+Nodus
+
+# File sementara & sistem
+*.tmp
+.DS_Store
+Thumbs.db
