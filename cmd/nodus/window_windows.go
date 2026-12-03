@@ -10,9 +10,7 @@ import (
 )
 
 const (
-	gwlStyle           = ^uintptr(15) // -16
-	gwlpWndProc        = ^uintptr(3)  // -4
-	wsCaption          = 0x00C00000
+	gwlpWndProc        = ^uintptr(3)
 	swMinimize         = 6
 	swMaximize         = 3
 	swRestore          = 9
@@ -21,6 +19,7 @@ const (
 	swpNoZOrder        = 0x0004
 	swpFrameChanged    = 0x0020
 	wmClose            = 0x0010
+	wmSize             = 0x0005
 	wmGetMinMaxInfo    = 0x0024
 	wmNCCalcSize       = 0x0083
 	wmNCHitTest        = 0x0084
@@ -44,11 +43,11 @@ const (
 var (
 	u32                  = syscall.NewLazyDLL("user32.dll")
 	dwmapi               = syscall.NewLazyDLL("dwmapi.dll")
-	procGetWindowLongPtr = u32.NewProc("GetWindowLongPtrW")
 	procSetWindowLongPtr = u32.NewProc("SetWindowLongPtrW")
 	procCallWindowProc   = u32.NewProc("CallWindowProcW")
 	procSetWindowPos     = u32.NewProc("SetWindowPos")
 	procGetWindowRect    = u32.NewProc("GetWindowRect")
+	procGetClientRect    = u32.NewProc("GetClientRect")
 	procShowWindow       = u32.NewProc("ShowWindow")
 	procIsZoomed         = u32.NewProc("IsZoomed")
 	procPostMessage      = u32.NewProc("PostMessageW")
@@ -57,7 +56,12 @@ var (
 	procMonitorFromWin   = u32.NewProc("MonitorFromWindow")
 	procGetMonitorInfo   = u32.NewProc("GetMonitorInfoW")
 	procDwmSetAttr       = dwmapi.NewProc("DwmSetWindowAttribute")
+	procDwmExtendFrame   = dwmapi.NewProc("DwmExtendFrameIntoClientArea")
 )
+
+type margins struct {
+	Left, Right, Top, Bottom int32
+}
 
 type rect struct {
 	Left, Top, Right, Bottom int32
@@ -100,18 +104,20 @@ func attachCustomWindow(wv webview2.WebView, dark bool) *winController {
 		hwnd: hwnd,
 	}
 
-	// Keep WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX, drop WS_CAPTION bar via WM_NCCALCSIZE.
-	style, _, _ := procGetWindowLongPtr.Call(hwnd, gwlStyle)
-	if style&wsCaption != 0 {
-		procSetWindowLongPtr.Call(hwnd, gwlStyle, style&^wsCaption)
-	}
-
 	cb := syscall.NewCallback(wc.wndProc)
 	orig, _, _ := procSetWindowLongPtr.Call(hwnd, gwlpWndProc, cb)
 	wc.origProc = orig
 
 	wc.applyDWM(dark)
+	m := margins{Top: 1}
+	_, _, _ = procDwmExtendFrame.Call(hwnd, uintptr(unsafe.Pointer(&m)))
 	procSetWindowPos.Call(hwnd, 0, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoZOrder|swpFrameChanged)
+
+	// Force WebView2 to resize to the full client area after removing the native caption.
+	var cr rect
+	procGetClientRect.Call(hwnd, uintptr(unsafe.Pointer(&cr)))
+	lParam := uintptr((uint32(cr.Bottom-cr.Top) << 16) | uint32(cr.Right-cr.Left))
+	procSendMessage.Call(hwnd, wmSize, 0, lParam)
 	return wc
 }
 
