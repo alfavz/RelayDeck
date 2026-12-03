@@ -74,6 +74,11 @@ func New(store *config.Store, adbClient *adb.Client, mgr *runner.Manager, embedd
 
 // StartPoller starts the periodic 3-second device/telemetry monitor until ctx cancels.
 func (s *Server) StartPoller(ctx context.Context) {
+	if tools := s.Tools(); tools.ADB != "" {
+		bootCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+		_ = s.adbClient.StartServer(bootCtx, tools.ADB)
+		cancel()
+	}
 	s.pollOnce()
 	go func() {
 		ticker := time.NewTicker(3 * time.Second)
@@ -112,10 +117,14 @@ func (s *Server) pollOnce() {
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 2500*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
 
 	devs, err := s.adbClient.Devices(ctx, tools.ADB)
+	if err != nil {
+		_ = s.adbClient.StartServer(ctx, tools.ADB)
+		devs, err = s.adbClient.Devices(ctx, tools.ADB)
+	}
 	if err != nil {
 		s.mu.Lock()
 		s.devices = nil
@@ -195,6 +204,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/clipboard/copy", s.handleCopyClipboard)
 	mux.HandleFunc("/api/settings", s.handleSettings)
 	mux.HandleFunc("/api/settings/redetect", s.handleRedetect)
+	mux.HandleFunc("/api/adb/restart", s.handleADBRestart)
 
 	fileSrv := http.FileServer(http.FS(s.uiFS))
 	mux.Handle("/", fileSrv)
@@ -920,8 +930,36 @@ func (s *Server) handleRedetect(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.tools = tools
 	s.mu.Unlock()
+	if tools.ADB != "" {
+		ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+		_ = s.adbClient.StartServer(ctx, tools.ADB)
+		cancel()
+	}
 	s.pollOnce()
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "tools": tools})
+}
+
+func (s *Server) handleADBRestart(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "metode tidak didukung")
+		return
+	}
+	tools := s.Tools()
+	if tools.ADB == "" {
+		writeError(w, http.StatusBadRequest, "adb.exe belum ditemukan")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	defer cancel()
+	s.adbClient.KillServer(ctx, tools.ADB)
+	time.Sleep(250 * time.Millisecond)
+	if err := s.adbClient.StartServer(ctx, tools.ADB); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("gagal memulai ulang adb: %v", err))
+		return
+	}
+	s.mgr.LogApp("Server ADB dimulai ulang")
+	s.pollOnce()
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

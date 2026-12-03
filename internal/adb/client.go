@@ -229,6 +229,9 @@ func (c *Client) runADB(ctx context.Context, adbPath, serial string, args ...str
 	}
 	full = append(full, args...)
 	cmd := CommandHidden(ctx, adbPath, full...)
+	cmd.Dir = filepath.Dir(adbPath)
+	// Prevent spawned adb.exe fork-server from holding stdout/stderr pipes open after exit.
+	cmd.WaitDelay = 500 * time.Millisecond
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -241,6 +244,30 @@ func (c *Client) runADB(ctx context.Context, adbPath, serial string, args ...str
 		return stdout.String(), err
 	}
 	return stdout.String(), nil
+}
+
+// StartServer starts the background ADB daemon without inheriting Go pipe handles.
+func (c *Client) StartServer(ctx context.Context, adbPath string) error {
+	if adbPath == "" {
+		return errors.New("adb.exe belum ditemukan")
+	}
+	cmd := CommandHidden(ctx, adbPath, "start-server")
+	cmd.Dir = filepath.Dir(adbPath)
+	cmd.WaitDelay = 500 * time.Millisecond
+	return cmd.Run()
+}
+
+// KillServer stops the running ADB daemon so locks on the tools folder are released.
+func (c *Client) KillServer(ctx context.Context, adbPath string) {
+	if adbPath != "" {
+		cmd := CommandHidden(ctx, adbPath, "kill-server")
+		cmd.Dir = filepath.Dir(adbPath)
+		cmd.WaitDelay = 500 * time.Millisecond
+		_ = cmd.Run()
+		KillImageWindows(filepath.Base(adbPath))
+		return
+	}
+	KillImageWindows("adb.exe")
 }
 
 // Devices lists attached devices using adb devices -l.

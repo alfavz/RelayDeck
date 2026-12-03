@@ -670,6 +670,16 @@
     };
     $('#redetectBtn').addEventListener('click', redetect);
     $('#redetectHeaderBtn').addEventListener('click', redetect);
+    $('#restartAdbBtn').addEventListener('click', async () => {
+      toast('Memulai ulang server ADB...', 'ok');
+      try {
+        await postJSON('/api/adb/restart');
+        toast('Server ADB aktif kembali', 'ok');
+        await refreshState();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
     $('#openToolsDirBtn').addEventListener('click', () => postJSON('/api/device/action', { action: 'open-tools-dir' }).catch((e) => toast(e.message, 'err')));
 
     $('#saveSettingsBtn').addEventListener('click', async () => {
