@@ -21,12 +21,22 @@ import (
 	"nodus/internal/runner"
 )
 
+// WindowController handles native frameless window operations on desktop.
+type WindowController interface {
+	Minimize()
+	ToggleMaximize()
+	Close()
+	StartDrag()
+	SetTheme(dark bool)
+}
+
 // Server exposes Nodus embedded UI and local HTTP APIs for WebView2.
 type Server struct {
 	store     *config.Store
 	adbClient *adb.Client
 	mgr       *runner.Manager
 	uiFS      fs.FS
+	winCtrl   WindowController
 
 	mu             sync.RWMutex
 	tools          adb.ToolPaths
@@ -70,6 +80,13 @@ func New(store *config.Store, adbClient *adb.Client, mgr *runner.Manager, embedd
 		mgr.LogApp("Folder scrcpy/adb belum terdeteksi otomatis; atur manual di tab Pengaturan")
 	}
 	return s, nil
+}
+
+// SetWindowController attaches native desktop window controls.
+func (s *Server) SetWindowController(wc WindowController) {
+	s.mu.Lock()
+	s.winCtrl = wc
+	s.mu.Unlock()
 }
 
 // StartPoller starts the periodic 3-second device/telemetry monitor until ctx cancels.
@@ -205,6 +222,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/settings", s.handleSettings)
 	mux.HandleFunc("/api/settings/redetect", s.handleRedetect)
 	mux.HandleFunc("/api/adb/restart", s.handleADBRestart)
+	mux.HandleFunc("/api/window/minimize", s.handleWindowAction("minimize"))
+	mux.HandleFunc("/api/window/maximize", s.handleWindowAction("maximize"))
+	mux.HandleFunc("/api/window/close", s.handleWindowAction("close"))
+	mux.HandleFunc("/api/window/drag", s.handleWindowAction("drag"))
 
 	fileSrv := http.FileServer(http.FS(s.uiFS))
 	mux.Handle("/", fileSrv)
@@ -918,6 +939,14 @@ func (s *Server) handleSettings(w http.ResponseWriter, r *http.Request) {
 	s.tools = tools
 	s.mu.Unlock()
 	s.pollOnce()
+	if req.Theme != nil {
+		s.mu.RLock()
+		wc := s.winCtrl
+		s.mu.RUnlock()
+		if wc != nil {
+			wc.SetTheme(*req.Theme != "light")
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "config": cfg, "tools": tools})
 }
 
@@ -960,6 +989,31 @@ func (s *Server) handleADBRestart(w http.ResponseWriter, r *http.Request) {
 	s.mgr.LogApp("Server ADB dimulai ulang")
 	s.pollOnce()
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+func (s *Server) handleWindowAction(action string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeError(w, http.StatusMethodNotAllowed, "metode tidak didukung")
+			return
+		}
+		s.mu.RLock()
+		wc := s.winCtrl
+		s.mu.RUnlock()
+		if wc != nil {
+			switch action {
+			case "minimize":
+				wc.Minimize()
+			case "maximize":
+				wc.ToggleMaximize()
+			case "close":
+				wc.Close()
+			case "drag":
+				wc.StartDrag()
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	}
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

@@ -8,17 +8,30 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="window-frame">
+    <header class="titlebar" id="windowTitlebar">
+      <div class="titlebar-brand">
+        <img src="/favicon.png" alt="Nodus" class="titlebar-icon" />
+        <span class="titlebar-name">Nodus</span>
+        <span class="titlebar-ver">v1.0</span>
+      </div>
+      <div class="titlebar-drag-area"></div>
+      <div class="titlebar-controls" data-no-drag="true">
+        <button class="win-btn" id="winMinBtn" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><line x1="2" y1="6" x2="10" y2="6"/></svg>
+        </button>
+        <button class="win-btn" id="winMaxBtn" title="Maximize" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1"/></svg>
+        </button>
+        <button class="win-btn win-close" id="winCloseBtn" title="Tutup" aria-label="Tutup">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-top">
-        <div class="brand">
-          <img src="/favicon.png" alt="Nodus" class="brand-icon" />
-          <div class="brand-meta">
-            <span class="brand-name">Nodus</span>
-            <span class="brand-ver">v1.0</span>
-          </div>
-        </div>
-
         <div class="device-box" id="sidebarDeviceBox">
           <div class="device-row">
             <span class="dot" id="sidebarDot"></span>
@@ -451,6 +464,7 @@
         </div>
       </section>
     </main>
+    </div>
   </div>
 
   <!-- Custom In-App Confirm Modal (no native alert/confirm) -->

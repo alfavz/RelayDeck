@@ -388,6 +388,21 @@
   }
 
   function wireEvents() {
+    const titlebar = $('#windowTitlebar');
+    if (titlebar) {
+      titlebar.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('[data-no-drag]')) return;
+        if (e.detail === 2) {
+          postJSON('/api/window/maximize').catch(() => {});
+          return;
+        }
+        postJSON('/api/window/drag').catch(() => {});
+      });
+    }
+    $('#winMinBtn')?.addEventListener('click', () => postJSON('/api/window/minimize').catch(() => {}));
+    $('#winMaxBtn')?.addEventListener('click', () => postJSON('/api/window/maximize').catch(() => {}));
+    $('#winCloseBtn')?.addEventListener('click', () => postJSON('/api/window/close').catch(() => {}));
+
     $$('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     $('#goSettingsBtn').addEventListener('click', () => switchTab('log'));
 

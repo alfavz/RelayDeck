@@ -80,6 +80,8 @@ func main() {
 		return
 	}
 	defer w.Destroy()
+	wc := attachCustomWindow(w, store.Get().Theme != "light")
+	srv.SetWindowController(wc)
 	w.SetSize(1120, 740, webview2.HintNone)
 	w.Navigate(url)
 	w.Run()
