@@ -691,7 +691,11 @@
     $('#redetectHeaderBtn').addEventListener('click', redetect);
     $('#setupGuideRefreshBtn')?.addEventListener('click', redetect);
     const downloadTools = async (btn) => {
-      if (btn) btn.disabled = true;
+      const origLabel = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Downloading...';
+      }
       toast('Downloading official scrcpy & gnirehtet from Genymobile...', 'ok');
       try {
         const res = await postJSON('/api/tools/download');
@@ -701,7 +705,10 @@
       } catch (err) {
         toast(err.message, 'err');
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        }
       }
     };
     $('#autoDownloadBtn')?.addEventListener('click', (e) => downloadTools(e.currentTarget));

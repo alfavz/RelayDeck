@@ -46,17 +46,15 @@ func DownloadOfficialTools(ctx context.Context, destDir string, logFn func(strin
 
 	httpClient := &http.Client{Timeout: 3 * time.Minute}
 
-	scrcpyURL, scrcpyName, err := findReleaseAsset(ctx, httpClient,
-		"https://api.github.com/repos/Genymobile/scrcpy/releases/latest",
-		"scrcpy-win64-", ".zip")
+	scrcpyURL, scrcpyName, err := findScrcpyWin64(ctx, httpClient)
 	if err != nil {
-		return ToolPaths{}, fmt.Errorf("gagal cek rilis scrcpy: %w", err)
+		return ToolPaths{}, fmt.Errorf("failed to resolve scrcpy release: %w", err)
 	}
 	if logFn != nil {
-		logFn("Mengunduh resmi dari Genymobile: " + scrcpyName)
+		logFn("Downloading official release: " + scrcpyName)
 	}
 	if err := downloadAndExtractZip(ctx, httpClient, scrcpyURL, destDir); err != nil {
-		return ToolPaths{}, fmt.Errorf("gagal unduh scrcpy: %w", err)
+		return ToolPaths{}, fmt.Errorf("failed to download scrcpy: %w", err)
 	}
 
 	gnirehtetURL, gnirehtetName, err := findReleaseAsset(ctx, httpClient,
@@ -67,13 +65,34 @@ func DownloadOfficialTools(ctx context.Context, destDir string, logFn func(strin
 		gnirehtetName = "gnirehtet-rust-win64-v2.5.1.zip"
 	}
 	if logFn != nil {
-		logFn("Mengunduh resmi dari Genymobile: " + gnirehtetName)
+		logFn("Downloading official release: " + gnirehtetName)
 	}
 	if err := downloadAndExtractZip(ctx, httpClient, gnirehtetURL, destDir); err != nil {
-		return ToolPaths{}, fmt.Errorf("gagal unduh gnirehtet: %w", err)
+		return ToolPaths{}, fmt.Errorf("failed to download gnirehtet: %w", err)
 	}
 
 	return DiscoverTools(destDir), nil
+}
+
+func findScrcpyWin64(ctx context.Context, hc *http.Client) (string, string, error) {
+	if u, name, err := findReleaseAsset(ctx, hc,
+		"https://api.github.com/repos/Genymobile/scrcpy/releases/latest",
+		"scrcpy-win64-", ".zip"); err == nil {
+		return u, name, nil
+	}
+	// Fallback via web redirect (avoids GitHub API rate limits).
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://github.com/Genymobile/scrcpy/releases/latest", nil)
+	if err == nil {
+		req.Header.Set("User-Agent", "RelayDeck/1.0")
+		if resp, err := hc.Do(req); err == nil {
+			_ = resp.Body.Close()
+			if tag := filepath.Base(resp.Request.URL.Path); strings.HasPrefix(tag, "v") {
+				name := fmt.Sprintf("scrcpy-win64-%s.zip", tag)
+				return fmt.Sprintf("https://github.com/Genymobile/scrcpy/releases/download/%s/%s", tag, name), name, nil
+			}
+		}
+	}
+	return "https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/scrcpy-win64-v5.0.1.zip", "scrcpy-win64-v5.0.1.zip", nil
 }
 
 func findReleaseAsset(ctx context.Context, hc *http.Client, apiURL, prefix, suffix string) (string, string, error) {
@@ -146,10 +165,13 @@ func extractZipFlattened(zipPath, destDir string) error {
 	}
 	defer r.Close()
 
-	// Detect common single top-level directory inside archive (e.g., scrcpy-win64-v5.0.1/).
+	// Detect common single top-level directory inside archive (ignoring explicit directory entries).
 	topDir := ""
-	allShareTop := len(r.File) > 0
+	allShareTop := false
 	for _, f := range r.File {
+		if f.FileInfo().IsDir() {
+			continue
+		}
 		parts := strings.Split(strings.Trim(f.Name, "/"), "/")
 		if len(parts) < 2 {
 			allShareTop = false
@@ -157,6 +179,7 @@ func extractZipFlattened(zipPath, destDir string) error {
 		}
 		if topDir == "" {
 			topDir = parts[0]
+			allShareTop = true
 		} else if parts[0] != topDir {
 			allShareTop = false
 			break
