@@ -134,7 +134,7 @@ func (s *Server) pollOnce() {
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
 
 	devs, err := s.adbClient.Devices(ctx, tools.ADB)
@@ -144,10 +144,14 @@ func (s *Server) pollOnce() {
 	}
 	if err != nil {
 		s.mu.Lock()
+		prevErr := s.lastPollErr
 		s.devices = nil
 		s.telemetry = nil
 		s.lastPollErr = err.Error()
 		s.mu.Unlock()
+		if prevErr != err.Error() {
+			s.mgr.LogApp("ADB error: " + err.Error())
+		}
 		return
 	}
 

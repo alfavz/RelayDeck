@@ -235,7 +235,9 @@
       $('#miniBatt').textContent = `${tel.level}%`;
     } else {
       $('#telModel').textContent = selDev ? (selDev.model || selDev.serial) : 'Not connected';
-      $('#telAndroid').textContent = selDev ? `Status: ${selDev.state}` : 'Plug in via USB with USB Debugging enabled';
+      $('#telAndroid').textContent = d.lastPollErr
+        ? `ADB error: ${d.lastPollErr}`
+        : (selDev ? `Status: ${selDev.state}` : 'Plug in via USB with USB Debugging enabled');
       $('#telLevel').textContent = '--%';
       $('#telCharging').textContent = '-';
       $('#telCharging').className = 'pill';
