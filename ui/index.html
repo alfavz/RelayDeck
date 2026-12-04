@@ -104,6 +104,24 @@
           </div>
         </div>
 
+        <div id="setupGuideCard" class="panel glass setup-guide hidden">
+          <div class="panel-head-inline">
+            <div>
+              <h2>First-Time USB Setup</h2>
+              <p class="muted">This guide hides automatically once your phone is detected.</p>
+            </div>
+            <button class="btn btn-subtle btn-sm" id="setupGuideRefreshBtn">Check Again</button>
+          </div>
+          <ul class="setup-list">
+            <li><strong>Cable &amp; Mode:</strong> Use a data-capable USB cable and select <em>File transfer</em> on your phone.</li>
+            <li><strong>USB Debugging:</strong> Open <em>Settings -&gt; About phone -&gt; tap Build number 7 times -&gt; Developer options -&gt; USB Debugging</em>.</li>
+            <li><strong>Samsung:</strong> Turn off <em>Auto Blocker</em> in <em>Security and privacy</em> if ADB is blocked.</li>
+            <li><strong>Xiaomi / Redmi / POCO:</strong> Also enable <em>USB debugging (Security settings)</em> and <em>Install via USB</em>.</li>
+            <li><strong>OPPO / Realme / Vivo:</strong> Enable <em>Disable permission monitoring</em> (or security USB toggles) in <em>Developer options</em>.</li>
+            <li><strong>Windows Driver:</strong> If nothing appears after plugging in, check <em>Windows Update -&gt; Optional updates</em> for USB drivers, then tap <em>Allow</em> on your phone.</li>
+          </ul>
+        </div>
+
         <!-- Telemetry Strip -->
         <div class="panel glass telemetry-strip">
           <div class="tel-item">

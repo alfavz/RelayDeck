@@ -443,6 +443,25 @@ h3 {
   margin-right: 6px;
 }
 
+.setup-guide {
+  border-color: rgba(94, 106, 210, 0.35);
+}
+
+.setup-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.setup-list strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
 /* Telemetry Strip */
 .telemetry-strip {
   display: grid;

@@ -173,18 +173,22 @@
     if (!selDev) {
       $('#sidebarDeviceLabel').textContent = 'Waiting for phone...';
       $('#unauthAlert').classList.add('hidden');
+      $('#setupGuideCard')?.classList.toggle('hidden', !tools.hasAdb);
     } else if (selDev.state === 'unauthorized') {
       dot.classList.add('warn');
       $('#sidebarDeviceLabel').textContent = `${selDev.serial} (Allow USB)`;
       $('#unauthAlert').classList.remove('hidden');
+      $('#setupGuideCard')?.classList.add('hidden');
     } else if (selDev.state === 'device') {
       dot.classList.add('ok');
       $('#sidebarDeviceLabel').textContent = d.telemetry?.marketName || selDev.model || selDev.serial;
       $('#unauthAlert').classList.add('hidden');
+      $('#setupGuideCard')?.classList.add('hidden');
     } else {
       dot.classList.add('warn');
       $('#sidebarDeviceLabel').textContent = `${selDev.serial} (${selDev.state})`;
       $('#unauthAlert').classList.add('hidden');
+      $('#setupGuideCard')?.classList.add('hidden');
     }
 
     const devSelect = $('#deviceSelect');
@@ -685,6 +689,7 @@
     };
     $('#redetectBtn').addEventListener('click', redetect);
     $('#redetectHeaderBtn').addEventListener('click', redetect);
+    $('#setupGuideRefreshBtn')?.addEventListener('click', redetect);
     const downloadTools = async (btn) => {
       if (btn) btn.disabled = true;
       toast('Downloading official scrcpy & gnirehtet from Genymobile...', 'ok');
