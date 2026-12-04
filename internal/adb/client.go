@@ -260,6 +260,20 @@ func (c *Client) StartServer(ctx context.Context, adbPath string) error {
 	return cmd.Run()
 }
 
+// PairProbe runs `adb reconnect offline` + `adb devices -l` to prompt USB debugging authorization on attached phones.
+func (c *Client) PairProbe(ctx context.Context, adbPath string) (string, []Device, error) {
+	if adbPath == "" {
+		return "", nil, errors.New("adb.exe not found")
+	}
+	_ = c.StartServer(ctx, adbPath)
+	_, _ = c.runADB(ctx, adbPath, "", "reconnect", "offline")
+	out, err := c.runADB(ctx, adbPath, "", "devices", "-l")
+	if err != nil {
+		return out, nil, err
+	}
+	return strings.TrimSpace(out), ParseDevices(out), nil
+}
+
 // KillServer stops the running ADB daemon so locks on the tools folder are released.
 func (c *Client) KillServer(ctx context.Context, adbPath string) {
 	if adbPath != "" {

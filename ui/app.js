@@ -692,29 +692,84 @@
     $('#redetectBtn').addEventListener('click', redetect);
     $('#redetectHeaderBtn').addEventListener('click', redetect);
     $('#setupGuideRefreshBtn')?.addEventListener('click', redetect);
-    const downloadTools = async (btn) => {
-      const origLabel = btn ? btn.textContent : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Downloading...';
+    const setDownloadUI = (p) => {
+      const active = !!p?.active;
+      const pct = Math.max(0, Math.min(100, Number(p?.percent || 0)));
+      const sizeStr = p?.total > 0 ? ` (${formatBytes(p.downloaded)} / ${formatBytes(p.total)})` : '';
+      const label = `${p?.step || 'Downloading...'}${sizeStr}`;
+
+      $('#bannerDlWrap')?.classList.toggle('hidden', !active);
+      $('#settingsDlWrap')?.classList.toggle('hidden', !active);
+      if (active) {
+        $('#bannerDlStep').textContent = label;
+        $('#bannerDlPct').textContent = `${pct}%`;
+        $('#bannerDlBar').style.width = `${pct}%`;
+        $('#settingsDlStep').textContent = label;
+        $('#settingsDlPct').textContent = `${pct}%`;
+        $('#settingsDlBar').style.width = `${pct}%`;
       }
-      toast('Downloading official scrcpy & gnirehtet from Genymobile...', 'ok');
+      [$('#autoDownloadBtn'), $('#autoDownloadBannerBtn')].forEach((b) => {
+        if (!b) return;
+        b.disabled = active;
+        b.textContent = active ? `Downloading ${pct}%` : 'Auto Download (Genymobile)';
+      });
+    };
+
+    const pollDownloadProgress = async () => {
       try {
-        const res = await postJSON('/api/tools/download');
-        toast('Official tools downloaded and ready', 'ok');
-        if (res.tools?.dir) $('#cfgToolsDir').value = res.tools.dir;
+        const res = await api('/api/tools/progress');
+        const p = res.progress || {};
+        setDownloadUI(p);
+        if (p.active) {
+          setTimeout(pollDownloadProgress, 350);
+          return;
+        }
+        if (p.error) {
+          toast(p.error, 'err');
+        } else if (p.done) {
+          toast('Official tools downloaded and ready', 'ok');
+          if (res.tools?.dir) $('#cfgToolsDir').value = res.tools.dir;
+          await refreshState();
+        }
+      } catch (err) {
+        setDownloadUI({ active: false });
+        toast(err.message, 'err');
+      }
+    };
+
+    const downloadTools = async () => {
+      setDownloadUI({ active: true, step: 'Starting download...', percent: 1 });
+      try {
+        await postJSON('/api/tools/download');
+        setTimeout(pollDownloadProgress, 250);
+      } catch (err) {
+        setDownloadUI({ active: false });
+        toast(err.message, 'err');
+      }
+    };
+    $('#autoDownloadBtn')?.addEventListener('click', downloadTools);
+    $('#autoDownloadBannerBtn')?.addEventListener('click', downloadTools);
+
+    const pairAdb = async () => {
+      toast('Scanning USB & requesting ADB permission...', 'ok');
+      try {
+        const res = await postJSON('/api/adb/pair');
+        const devs = res.devices || [];
+        if (!devs.length) {
+          toast('No phone detected — check USB cable & USB Debugging', 'err');
+        } else if (devs.some((d) => d.state === 'unauthorized')) {
+          toast('Phone found — tap Allow on your phone screen', 'ok');
+        } else {
+          toast('Phone connected via ADB', 'ok');
+        }
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = origLabel;
-        }
       }
     };
-    $('#autoDownloadBtn')?.addEventListener('click', (e) => downloadTools(e.currentTarget));
-    $('#autoDownloadBannerBtn')?.addEventListener('click', (e) => downloadTools(e.currentTarget));
+    $('#pairAdbBtn')?.addEventListener('click', pairAdb);
+    $('#setupGuideRefreshBtn')?.removeEventListener('click', redetect);
+    $('#setupGuideRefreshBtn')?.addEventListener('click', pairAdb);
     $('#restartAdbBtn').addEventListener('click', async () => {
       toast('Restarting ADB server...', 'ok');
       try {

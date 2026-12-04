@@ -44,6 +44,7 @@ type Server struct {
 	selectedSerial string
 	telemetry      *adb.Telemetry
 	lastPollErr    string
+	dlProgress     adb.DownloadProgress
 
 	pollGate sync.Mutex
 }
@@ -226,7 +227,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/settings", s.handleSettings)
 	mux.HandleFunc("/api/settings/redetect", s.handleRedetect)
 	mux.HandleFunc("/api/tools/download", s.handleToolsDownload)
+	mux.HandleFunc("/api/tools/progress", s.handleToolsProgress)
 	mux.HandleFunc("/api/adb/restart", s.handleADBRestart)
+	mux.HandleFunc("/api/adb/pair", s.handleADBPair)
 	mux.HandleFunc("/api/window/minimize", s.handleWindowAction("minimize"))
 	mux.HandleFunc("/api/window/maximize", s.handleWindowAction("maximize"))
 	mux.HandleFunc("/api/window/close", s.handleWindowAction("close"))
@@ -975,38 +978,92 @@ func (s *Server) handleRedetect(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleToolsDownload(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, http.StatusMethodNotAllowed, "metode tidak didukung")
+		writeError(w, http.StatusMethodNotAllowed, "method not supported")
 		return
 	}
+	s.mu.Lock()
+	if s.dlProgress.Active {
+		prog := s.dlProgress
+		s.mu.Unlock()
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "progress": prog})
+		return
+	}
+	s.dlProgress = adb.DownloadProgress{Active: true, Step: "Starting download...", Percent: 1}
+	s.mu.Unlock()
+
 	destDir := s.store.Get().ToolsDir
 	if destDir == "" {
 		destDir = adb.DefaultToolsInstallDir()
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
-	defer cancel()
 
-	tools, err := adb.DownloadOfficialTools(ctx, destDir, s.mgr.LogApp)
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 6*time.Minute)
+		defer cancel()
+
+		tools, err := adb.DownloadOfficialTools(ctx, destDir, s.mgr.LogApp, func(p adb.DownloadProgress) {
+			s.mu.Lock()
+			s.dlProgress = p
+			s.mu.Unlock()
+		})
+		if err != nil {
+			s.mgr.LogApp("Tools download failed: " + err.Error())
+			s.mu.Lock()
+			s.dlProgress = adb.DownloadProgress{Active: false, Error: err.Error(), Step: err.Error()}
+			s.mu.Unlock()
+			return
+		}
+
+		_, _ = s.store.Update(func(c *config.Config) {
+			c.ToolsDir = destDir
+		})
+		s.mu.Lock()
+		s.tools = tools
+		s.dlProgress = adb.DownloadProgress{Active: false, Step: "Official tools downloaded and ready", Percent: 100, Done: true}
+		s.mu.Unlock()
+		if tools.ADB != "" {
+			_ = s.adbClient.StartServer(ctx, tools.ADB)
+		}
+		s.pollOnce()
+	}()
+
+	writeJSON(w, http.StatusAccepted, map[string]any{"ok": true, "started": true})
+}
+
+func (s *Server) handleToolsProgress(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method not supported")
+		return
+	}
+	s.mu.RLock()
+	prog := s.dlProgress
+	tools := s.tools
+	s.mu.RUnlock()
+	writeJSON(w, http.StatusOK, map[string]any{"progress": prog, "tools": tools})
+}
+
+func (s *Server) handleADBPair(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "method not supported")
+		return
+	}
+	tools := s.Tools()
+	if tools.ADB == "" {
+		writeError(w, http.StatusBadRequest, "adb.exe not found")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	defer cancel()
+	raw, devs, err := s.adbClient.PairProbe(ctx, tools.ADB)
 	if err != nil {
-		s.mgr.LogApp("Gagal unduh tools resmi: " + err.Error())
+		s.mgr.LogApp("ADB pair scan error: " + err.Error())
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-
-	cfg, err := s.store.Update(func(c *config.Config) {
-		c.ToolsDir = destDir
-	})
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
-		return
-	}
-	s.mu.Lock()
-	s.tools = tools
-	s.mu.Unlock()
-	if tools.ADB != "" {
-		_ = s.adbClient.StartServer(ctx, tools.ADB)
+	if raw != "" {
+		s.mgr.LogApp("adb devices: " + strings.ReplaceAll(raw, "\n", " | "))
 	}
 	s.pollOnce()
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "tools": tools, "config": cfg})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "devices": devs, "raw": raw})
 }
 
 func (s *Server) handleADBRestart(w http.ResponseWriter, r *http.Request) {

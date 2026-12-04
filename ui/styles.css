@@ -462,6 +462,50 @@ h3 {
   font-weight: 500;
 }
 
+.dl-banner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dl-progress-wrap {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dl-progress-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dl-progress-top > span:last-child {
+  margin-left: auto;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dl-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: nodus-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.dl-fill {
+  transition: width 140ms linear;
+}
+
+@keyframes nodus-spin {
+  to { transform: rotate(360deg); }
+}
+
 /* Telemetry Strip */
 .telemetry-strip {
   display: grid;

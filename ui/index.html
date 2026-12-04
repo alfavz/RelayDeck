@@ -81,15 +81,24 @@
             <h1>Device Controls</h1>
           </div>
           <div class="header-actions">
+            <button class="btn btn-primary" id="pairAdbBtn">Scan &amp; Pair USB</button>
             <button class="btn btn-subtle" id="restartAdbBtn">Restart ADB</button>
             <button class="btn btn-subtle" id="redetectHeaderBtn">Refresh</button>
           </div>
         </header>
 
         <div id="toolsAlert" class="banner banner-warn hidden">
-          <div>
+          <div class="dl-banner-info">
             <strong>Missing ADB/scrcpy tools.</strong>
             <span id="toolsAlertText">Drop RelayDeck.exe into your scrcpy folder, or download official binaries in one click.</span>
+            <div id="bannerDlWrap" class="dl-progress-wrap hidden">
+              <div class="dl-progress-top">
+                <span class="dl-spinner"></span>
+                <span id="bannerDlStep" class="mono">Downloading...</span>
+                <span id="bannerDlPct" class="mono">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill dl-fill" id="bannerDlBar" style="width: 0%"></div></div>
+            </div>
           </div>
           <div class="btn-group">
             <button class="btn btn-primary btn-sm" id="autoDownloadBannerBtn">Auto Download (Genymobile)</button>
@@ -458,6 +467,14 @@
                 <button class="btn btn-subtle" id="openToolsDirBtn">Open Folder</button>
               </div>
               <div class="tool-badges" id="toolBadges"></div>
+              <div id="settingsDlWrap" class="dl-progress-wrap hidden">
+                <div class="dl-progress-top">
+                  <span class="dl-spinner"></span>
+                  <span id="settingsDlStep" class="mono">Downloading...</span>
+                  <span id="settingsDlPct" class="mono">0%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill dl-fill" id="settingsDlBar" style="width: 0%"></div></div>
+              </div>
             </div>
 
             <div class="field">

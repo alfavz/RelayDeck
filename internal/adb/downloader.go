@@ -21,6 +21,17 @@ type ghRelease struct {
 	} `json:"assets"`
 }
 
+// DownloadProgress reports live progress during official tools download.
+type DownloadProgress struct {
+	Active     bool   `json:"active"`
+	Step       string `json:"step"`
+	Percent    int    `json:"percent"`
+	Downloaded int64  `json:"downloaded"`
+	Total      int64  `json:"total"`
+	Error      string `json:"error,omitempty"`
+	Done       bool   `json:"done"`
+}
+
 // DefaultToolsInstallDir chooses a writable folder for auto-downloaded official tools.
 func DefaultToolsInstallDir() string {
 	if exe, err := os.Executable(); err == nil {
@@ -36,16 +47,23 @@ func DefaultToolsInstallDir() string {
 }
 
 // DownloadOfficialTools downloads official Windows x64 packages from Genymobile/scrcpy and Genymobile/gnirehtet.
-func DownloadOfficialTools(ctx context.Context, destDir string, logFn func(string)) (ToolPaths, error) {
+func DownloadOfficialTools(ctx context.Context, destDir string, logFn func(string), progFn func(DownloadProgress)) (ToolPaths, error) {
 	if destDir == "" {
 		destDir = DefaultToolsInstallDir()
 	}
 	if err := os.MkdirAll(destDir, 0o755); err != nil {
-		return ToolPaths{}, fmt.Errorf("gagal membuat folder tools: %w", err)
+		return ToolPaths{}, fmt.Errorf("failed to create tools folder: %w", err)
 	}
 
-	httpClient := &http.Client{Timeout: 3 * time.Minute}
+	emit := func(p DownloadProgress) {
+		if progFn != nil {
+			progFn(p)
+		}
+	}
 
+	httpClient := &http.Client{Timeout: 4 * time.Minute}
+
+	emit(DownloadProgress{Active: true, Step: "Checking latest scrcpy release...", Percent: 2})
 	scrcpyURL, scrcpyName, err := findScrcpyWin64(ctx, httpClient)
 	if err != nil {
 		return ToolPaths{}, fmt.Errorf("failed to resolve scrcpy release: %w", err)
@@ -53,10 +71,23 @@ func DownloadOfficialTools(ctx context.Context, destDir string, logFn func(strin
 	if logFn != nil {
 		logFn("Downloading official release: " + scrcpyName)
 	}
-	if err := downloadAndExtractZip(ctx, httpClient, scrcpyURL, destDir); err != nil {
+	if err := downloadAndExtractZip(ctx, httpClient, scrcpyURL, destDir, func(readBytes, totalBytes int64) {
+		pct := 5
+		if totalBytes > 0 {
+			pct = 5 + int((readBytes*75)/totalBytes)
+		}
+		emit(DownloadProgress{
+			Active:     true,
+			Step:       "Downloading " + scrcpyName,
+			Percent:    pct,
+			Downloaded: readBytes,
+			Total:      totalBytes,
+		})
+	}); err != nil {
 		return ToolPaths{}, fmt.Errorf("failed to download scrcpy: %w", err)
 	}
 
+	emit(DownloadProgress{Active: true, Step: "Checking latest gnirehtet release...", Percent: 82})
 	gnirehtetURL, gnirehtetName, err := findReleaseAsset(ctx, httpClient,
 		"https://api.github.com/repos/Genymobile/gnirehtet/releases/latest",
 		"gnirehtet-rust-win64-", ".zip")
@@ -67,11 +98,26 @@ func DownloadOfficialTools(ctx context.Context, destDir string, logFn func(strin
 	if logFn != nil {
 		logFn("Downloading official release: " + gnirehtetName)
 	}
-	if err := downloadAndExtractZip(ctx, httpClient, gnirehtetURL, destDir); err != nil {
+	if err := downloadAndExtractZip(ctx, httpClient, gnirehtetURL, destDir, func(readBytes, totalBytes int64) {
+		pct := 84
+		if totalBytes > 0 {
+			pct = 84 + int((readBytes*14)/totalBytes)
+		}
+		emit(DownloadProgress{
+			Active:     true,
+			Step:       "Downloading " + gnirehtetName,
+			Percent:    pct,
+			Downloaded: readBytes,
+			Total:      totalBytes,
+		})
+	}); err != nil {
 		return ToolPaths{}, fmt.Errorf("failed to download gnirehtet: %w", err)
 	}
 
-	return DiscoverTools(destDir), nil
+	emit(DownloadProgress{Active: true, Step: "Verifying extracted tools...", Percent: 99})
+	tools := DiscoverTools(destDir)
+	emit(DownloadProgress{Active: false, Step: "Ready", Percent: 100, Done: true})
+	return tools, nil
 }
 
 func findScrcpyWin64(ctx context.Context, hc *http.Client) (string, string, error) {
@@ -80,7 +126,6 @@ func findScrcpyWin64(ctx context.Context, hc *http.Client) (string, string, erro
 		"scrcpy-win64-", ".zip"); err == nil {
 		return u, name, nil
 	}
-	// Fallback via web redirect (avoids GitHub API rate limits).
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://github.com/Genymobile/scrcpy/releases/latest", nil)
 	if err == nil {
 		req.Header.Set("User-Agent", "RelayDeck/1.0")
@@ -121,10 +166,30 @@ func findReleaseAsset(ctx context.Context, hc *http.Client, apiURL, prefix, suff
 			return a.BrowserDownloadURL, a.Name, nil
 		}
 	}
-	return "", "", errors.New("asset win64 tidak ditemukan di rilis terbaru")
+	return "", "", errors.New("win64 asset not found in latest release")
 }
 
-func downloadAndExtractZip(ctx context.Context, hc *http.Client, url, destDir string) error {
+type progressReader struct {
+	r     io.Reader
+	total int64
+	read  int64
+	last  time.Time
+	onPct func(int64, int64)
+}
+
+func (p *progressReader) Read(buf []byte) (int, error) {
+	n, err := p.r.Read(buf)
+	if n > 0 {
+		p.read += int64(n)
+		if p.onPct != nil && (time.Since(p.last) >= 120*time.Millisecond || err == io.EOF) {
+			p.last = time.Now()
+			p.onPct(p.read, p.total)
+		}
+	}
+	return n, err
+}
+
+func downloadAndExtractZip(ctx context.Context, hc *http.Client, url, destDir string, onPct func(int64, int64)) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return err
@@ -137,7 +202,7 @@ func downloadAndExtractZip(ctx context.Context, hc *http.Client, url, destDir st
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("HTTP %d saat mengunduh", resp.StatusCode)
+		return fmt.Errorf("HTTP %d while downloading", resp.StatusCode)
 	}
 
 	tmp, err := os.CreateTemp("", "relaydeck-dl-*.zip")
@@ -147,12 +212,16 @@ func downloadAndExtractZip(ctx context.Context, hc *http.Client, url, destDir st
 	tmpPath := tmp.Name()
 	defer os.Remove(tmpPath)
 
-	if _, err := io.Copy(tmp, resp.Body); err != nil {
+	pr := &progressReader{r: resp.Body, total: resp.ContentLength, onPct: onPct}
+	if _, err := io.Copy(tmp, pr); err != nil {
 		_ = tmp.Close()
 		return err
 	}
 	if err := tmp.Close(); err != nil {
 		return err
+	}
+	if onPct != nil {
+		onPct(pr.read, pr.read)
 	}
 
 	return extractZipFlattened(tmpPath, destDir)
@@ -165,7 +234,6 @@ func extractZipFlattened(zipPath, destDir string) error {
 	}
 	defer r.Close()
 
-	// Detect common single top-level directory inside archive (ignoring explicit directory entries).
 	topDir := ""
 	allShareTop := false
 	for _, f := range r.File {
@@ -198,7 +266,7 @@ func extractZipFlattened(zipPath, destDir string) error {
 
 		target := filepath.Join(cleanDest, filepath.FromSlash(relName))
 		if !strings.HasPrefix(target, cleanDest+string(os.PathSeparator)) && target != cleanDest {
-			return fmt.Errorf("path zip tidak aman: %s", f.Name)
+			return fmt.Errorf("unsafe zip path: %s", f.Name)
 		}
 
 		if f.FileInfo().IsDir() {
