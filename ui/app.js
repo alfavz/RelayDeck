@@ -685,6 +685,22 @@
     };
     $('#redetectBtn').addEventListener('click', redetect);
     $('#redetectHeaderBtn').addEventListener('click', redetect);
+    const downloadTools = async (btn) => {
+      if (btn) btn.disabled = true;
+      toast('Mengunduh scrcpy & gnirehtet resmi dari Genymobile...', 'ok');
+      try {
+        const res = await postJSON('/api/tools/download');
+        toast('scrcpy & gnirehtet resmi siap dipakai', 'ok');
+        if (res.tools?.dir) $('#cfgToolsDir').value = res.tools.dir;
+        await refreshState();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+    $('#autoDownloadBtn')?.addEventListener('click', (e) => downloadTools(e.currentTarget));
+    $('#autoDownloadBannerBtn')?.addEventListener('click', (e) => downloadTools(e.currentTarget));
     $('#restartAdbBtn').addEventListener('click', async () => {
       toast('Memulai ulang server ADB...', 'ok');
       try {

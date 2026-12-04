@@ -91,7 +91,10 @@
             <strong>Tools ADB/scrcpy belum lengkap.</strong>
             <span id="toolsAlertText">Taruh RelayDeck.exe di folder scrcpy atau atur foldernya di Pengaturan.</span>
           </div>
-          <button class="btn btn-sm" id="goSettingsBtn">Pengaturan</button>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" id="autoDownloadBannerBtn">Unduh Otomatis (Genymobile)</button>
+            <button class="btn btn-sm btn-subtle" id="goSettingsBtn">Pengaturan</button>
+          </div>
         </div>
 
         <div id="unauthAlert" class="banner banner-warn hidden">
@@ -432,6 +435,7 @@
               <label for="cfgToolsDir">Folder scrcpy / adb / gnirehtet</label>
               <div class="inline-form">
                 <input type="text" class="input mono" id="cfgToolsDir" placeholder="Otomatis dari folder RelayDeck.exe / Downloads" />
+                <button class="btn btn-primary" id="autoDownloadBtn">Unduh Resmi (Genymobile)</button>
                 <button class="btn btn-subtle" id="redetectBtn">Deteksi Ulang</button>
                 <button class="btn btn-subtle" id="openToolsDirBtn">Buka Folder</button>
               </div>
@@ -459,6 +463,31 @@
 
             <div class="panel-actions">
               <button class="btn btn-primary" id="saveSettingsBtn">Simpan Pengaturan</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel glass">
+          <h2>Kredit &amp; Lisensi Upstream</h2>
+          <p class="muted">RelayDeck adalah antarmuka desktop independen yang memanggil binary resmi dari proyek open-source berikut:</p>
+          <div class="notes-list" style="margin-top: 10px;">
+            <div class="note-item">
+              <div class="note-main">
+                <div class="note-text">Genymobile/scrcpy</div>
+                <div class="note-meta mono">Apache-2.0 · https://github.com/Genymobile/scrcpy</div>
+              </div>
+            </div>
+            <div class="note-item">
+              <div class="note-main">
+                <div class="note-text">Genymobile/gnirehtet</div>
+                <div class="note-meta mono">Apache-2.0 · https://github.com/Genymobile/gnirehtet</div>
+              </div>
+            </div>
+            <div class="note-item">
+              <div class="note-main">
+                <div class="note-text">jchv/go-webview2 &amp; akavel/rsrc</div>
+                <div class="note-meta mono">MIT License · WebView2 runtime &amp; Windows PE resource</div>
+              </div>
             </div>
           </div>
         </div>

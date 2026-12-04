@@ -115,11 +115,14 @@ func DiscoverTools(configuredDir string) ToolPaths {
 	addDir(configuredDir)
 	if exe, err := os.Executable(); err == nil {
 		addDir(filepath.Dir(exe))
+		addDir(filepath.Join(filepath.Dir(exe), "tools"))
 	}
 	if cwd, err := os.Getwd(); err == nil {
 		addDir(cwd)
+		addDir(filepath.Join(cwd, "tools"))
 	}
 	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		addDir(filepath.Join(home, "Downloads", "RelayDeck", "tools"))
 		dl := filepath.Join(home, "Downloads")
 		if entries, err := os.ReadDir(dl); err == nil {
 			for _, ent := range entries {

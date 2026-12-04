@@ -221,6 +221,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/clipboard/copy", s.handleCopyClipboard)
 	mux.HandleFunc("/api/settings", s.handleSettings)
 	mux.HandleFunc("/api/settings/redetect", s.handleRedetect)
+	mux.HandleFunc("/api/tools/download", s.handleToolsDownload)
 	mux.HandleFunc("/api/adb/restart", s.handleADBRestart)
 	mux.HandleFunc("/api/window/minimize", s.handleWindowAction("minimize"))
 	mux.HandleFunc("/api/window/maximize", s.handleWindowAction("maximize"))
@@ -966,6 +967,42 @@ func (s *Server) handleRedetect(w http.ResponseWriter, r *http.Request) {
 	}
 	s.pollOnce()
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "tools": tools})
+}
+
+func (s *Server) handleToolsDownload(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "metode tidak didukung")
+		return
+	}
+	destDir := s.store.Get().ToolsDir
+	if destDir == "" {
+		destDir = adb.DefaultToolsInstallDir()
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
+	defer cancel()
+
+	tools, err := adb.DownloadOfficialTools(ctx, destDir, s.mgr.LogApp)
+	if err != nil {
+		s.mgr.LogApp("Gagal unduh tools resmi: " + err.Error())
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	cfg, err := s.store.Update(func(c *config.Config) {
+		c.ToolsDir = destDir
+	})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	s.mu.Lock()
+	s.tools = tools
+	s.mu.Unlock()
+	if tools.ADB != "" {
+		_ = s.adbClient.StartServer(ctx, tools.ADB)
+	}
+	s.pollOnce()
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "tools": tools, "config": cfg})
 }
 
 func (s *Server) handleADBRestart(w http.ResponseWriter, r *http.Request) {
