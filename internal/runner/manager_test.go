@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"nodus/internal/config"
+	"relaydeck/internal/config"
 )
 
 func TestBuildScrcpyArgs(t *testing.T) {

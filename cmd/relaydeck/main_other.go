@@ -13,11 +13,11 @@ import (
 	"syscall"
 	"time"
 
-	"nodus/internal/adb"
-	"nodus/internal/config"
-	"nodus/internal/runner"
-	"nodus/internal/server"
-	"nodus/ui"
+	"relaydeck/internal/adb"
+	"relaydeck/internal/config"
+	"relaydeck/internal/runner"
+	"relaydeck/internal/server"
+	"relaydeck/ui"
 )
 
 func main() {
@@ -38,7 +38,7 @@ func main() {
 		log.Fatalf("gagal inisialisasi server lokal: %v", err)
 	}
 
-	addr := os.Getenv("NODUS_ADDR")
+	addr := os.Getenv("RELAYDECK_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:0"
 	}
@@ -61,7 +61,7 @@ func main() {
 	srv.StartPoller(pollCtx)
 
 	url := fmt.Sprintf("http://%s/", ln.Addr().String())
-	fmt.Printf("Nodus berjalan di %s\nTekan Ctrl+C untuk berhenti.\n", url)
+	fmt.Printf("RelayDeck berjalan di %s\nTekan Ctrl+C untuk berhenti.\n", url)
 
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)

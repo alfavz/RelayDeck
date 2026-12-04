@@ -143,7 +143,7 @@
       const miss = [];
       if (!tools.hasAdb) miss.push('adb.exe');
       if (!tools.hasScrcpy) miss.push('scrcpy.exe');
-      $('#toolsAlertText').textContent = `Belum ketemu: ${miss.join(', ')}. Taruh Nodus.exe di folder scrcpy atau atur foldernya di Pengaturan.`;
+      $('#toolsAlertText').textContent = `Belum ketemu: ${miss.join(', ')}. Taruh RelayDeck.exe di folder scrcpy atau atur foldernya di Pengaturan.`;
     }
     $('#gnirehtetHint').textContent = tools.hasGnirehtet
       ? 'Klik "Install gnirehtet.apk" sekali saja jika HP Android 14+ memblokir target SDK lama.'

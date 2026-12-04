@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"nodus/internal/adb"
-	"nodus/internal/config"
+	"relaydeck/internal/adb"
+	"relaydeck/internal/config"
 )
 
 const maxLogEntries = 300
@@ -95,7 +95,7 @@ func NewManager() *Manager {
 	return &Manager{}
 }
 
-// LogApp appends a structured internal Nodus event line.
+// LogApp appends a structured internal RelayDeck event line.
 func (m *Manager) LogApp(msg string) {
 	m.appLogs.add(msg)
 }
@@ -338,7 +338,7 @@ func (m *Manager) StopGnirehtet(tools adb.ToolPaths) {
 	m.appLogs.add("Internet USB (gnirehtet) dimatikan")
 }
 
-// Shutdown stops scrcpy and optionally stops gnirehtet when Nodus exits.
+// Shutdown stops scrcpy and optionally stops gnirehtet when RelayDeck exits.
 func (m *Manager) Shutdown(tools adb.ToolPaths, autoStopGnirehtet bool) {
 	m.stopScrcpyInternal()
 	if autoStopGnirehtet {

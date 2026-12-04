@@ -1,6 +1,6 @@
 # Binary build output (dirilis lewat GitHub Releases)
 *.exe
-Nodus
+RelayDeck
 
 # File sementara & sistem
 *.tmp

@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-// ToolPaths describes discovered binaries needed by Nodus.
+// ToolPaths describes discovered binaries needed by RelayDeck.
 type ToolPaths struct {
 	Dir             string   `json:"dir"`
 	ADB             string   `json:"adb"`

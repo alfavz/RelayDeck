@@ -12,22 +12,22 @@ import (
 	"unsafe"
 
 	"github.com/jchv/go-webview2"
-	"nodus/internal/adb"
-	"nodus/internal/config"
-	"nodus/internal/runner"
-	"nodus/internal/server"
-	"nodus/ui"
+	"relaydeck/internal/adb"
+	"relaydeck/internal/config"
+	"relaydeck/internal/runner"
+	"relaydeck/internal/server"
+	"relaydeck/ui"
 )
 
 func main() {
 	cfgPath, err := config.DefaultConfigPath()
 	if err != nil {
-		showError("Nodus Error", fmt.Sprintf("Gagal menentukan lokasi konfigurasi: %v", err))
+		showError("RelayDeck Error", fmt.Sprintf("Gagal menentukan lokasi konfigurasi: %v", err))
 		return
 	}
 	store, err := config.Open(cfgPath)
 	if err != nil {
-		showError("Nodus Error", fmt.Sprintf("Gagal membuka konfigurasi: %v", err))
+		showError("RelayDeck Error", fmt.Sprintf("Gagal membuka konfigurasi: %v", err))
 		return
 	}
 
@@ -36,13 +36,13 @@ func main() {
 
 	srv, err := server.New(store, adbClient, mgr, ui.Files)
 	if err != nil {
-		showError("Nodus Error", fmt.Sprintf("Gagal memulai layanan lokal: %v", err))
+		showError("RelayDeck Error", fmt.Sprintf("Gagal memulai layanan lokal: %v", err))
 		return
 	}
 
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		showError("Nodus Error", fmt.Sprintf("Gagal membuka port lokal: %v", err))
+		showError("RelayDeck Error", fmt.Sprintf("Gagal membuka port lokal: %v", err))
 		return
 	}
 
@@ -68,7 +68,7 @@ func main() {
 		Debug:     false,
 		AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{
-			Title:  "Nodus",
+			Title:  "RelayDeck",
 			Width:  1120,
 			Height: 740,
 			IconId: 1,
@@ -76,7 +76,7 @@ func main() {
 		},
 	})
 	if w == nil {
-		showError("Nodus", "Microsoft Edge WebView2 Runtime tidak ditemukan di Windows ini.")
+		showError("RelayDeck", "Microsoft Edge WebView2 Runtime tidak ditemukan di Windows ini.")
 		return
 	}
 	defer w.Destroy()

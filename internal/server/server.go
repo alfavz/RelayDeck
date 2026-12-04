@@ -15,10 +15,10 @@ import (
 	"sync"
 	"time"
 
-	"nodus/internal/adb"
-	"nodus/internal/clipboard"
-	"nodus/internal/config"
-	"nodus/internal/runner"
+	"relaydeck/internal/adb"
+	"relaydeck/internal/clipboard"
+	"relaydeck/internal/config"
+	"relaydeck/internal/runner"
 )
 
 // WindowController handles native frameless window operations on desktop.
@@ -30,7 +30,7 @@ type WindowController interface {
 	SetTheme(dark bool)
 }
 
-// Server exposes Nodus embedded UI and local HTTP APIs for WebView2.
+// Server exposes RelayDeck embedded UI and local HTTP APIs for WebView2.
 type Server struct {
 	store     *config.Store
 	adbClient *adb.Client
@@ -753,7 +753,7 @@ func (s *Server) handleInstallAPK(w http.ResponseWriter, r *http.Request) {
 }
 
 func copyPartToTemp(part io.Reader) (string, error) {
-	tmp, err := os.CreateTemp("", "nodus-upload-*")
+	tmp, err := os.CreateTemp("", "relaydeck-upload-*")
 	if err != nil {
 		return "", err
 	}

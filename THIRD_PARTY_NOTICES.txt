@@ -1,0 +1,26 @@
+RelayDeck Third-Party Notices & Attributions
+=============================================
+
+RelayDeck is an independent open-source desktop interface and companion
+launcher. All trademarks and upstream projects belong to their respective
+authors.
+
+1. scrcpy (Genymobile)
+   Repository : https://github.com/Genymobile/scrcpy
+   License    : Apache License 2.0
+   Role       : External Android screen mirroring & ADB binary companion.
+
+2. gnirehtet (Genymobile)
+   Repository : https://github.com/Genymobile/gnirehtet
+   License    : Apache License 2.0
+   Role       : External reverse tethering relay over ADB.
+
+3. go-webview2 (jchv)
+   Repository : https://github.com/jchv/go-webview2
+   License    : MIT License
+   Role       : Go bindings for Microsoft Edge WebView2 runtime.
+
+4. rsrc (akavel)
+   Repository : https://github.com/akavel/rsrc
+   License    : MIT License
+   Role       : Windows PE icon resource generation.

@@ -40,7 +40,7 @@ type Config struct {
 	QuickNotes        []QuickNote        `json:"quickNotes"`
 }
 
-// Store provides thread-safe atomic persistence for Nodus Config.
+// Store provides thread-safe atomic persistence for RelayDeck Config.
 type Store struct {
 	mu   sync.RWMutex
 	path string
@@ -51,9 +51,9 @@ type Store struct {
 func DefaultPullDir() string {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
-		return "NodusDownloads"
+		return "RelayDeckDownloads"
 	}
-	return filepath.Join(home, "Downloads", "Nodus")
+	return filepath.Join(home, "Downloads", "RelayDeck")
 }
 
 // DefaultConfigPath returns the config file location under user config dir.
@@ -62,7 +62,7 @@ func DefaultConfigPath() (string, error) {
 	if err != nil || dir == "" {
 		return "", errors.New("gagal menentukan folder konfigurasi")
 	}
-	return filepath.Join(dir, "Nodus", "config.json"), nil
+	return filepath.Join(dir, "RelayDeck", "config.json"), nil
 }
 
 func defaultConfig() Config {

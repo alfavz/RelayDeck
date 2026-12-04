@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nodus</title>
+  <title>RelayDeck</title>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -11,8 +11,8 @@
   <div class="window-frame">
     <header class="titlebar" id="windowTitlebar">
       <div class="titlebar-brand">
-        <img src="/favicon.png" alt="Nodus" class="titlebar-icon" />
-        <span class="titlebar-name">Nodus</span>
+        <img src="/favicon.png" alt="RelayDeck" class="titlebar-icon" />
+        <span class="titlebar-name">RelayDeck</span>
         <span class="titlebar-ver">v1.0</span>
       </div>
       <div class="titlebar-drag-area"></div>
@@ -89,7 +89,7 @@
         <div id="toolsAlert" class="banner banner-warn hidden">
           <div>
             <strong>Tools ADB/scrcpy belum lengkap.</strong>
-            <span id="toolsAlertText">Taruh Nodus.exe di folder scrcpy atau atur foldernya di Pengaturan.</span>
+            <span id="toolsAlertText">Taruh RelayDeck.exe di folder scrcpy atau atur foldernya di Pengaturan.</span>
           </div>
           <button class="btn btn-sm" id="goSettingsBtn">Pengaturan</button>
         </div>
@@ -415,7 +415,7 @@
             <div class="segmented" id="logTabs">
               <button class="seg-btn active" data-log="gnirehtet">gnirehtet</button>
               <button class="seg-btn" data-log="scrcpy">scrcpy</button>
-              <button class="seg-btn" data-log="app">Nodus</button>
+              <button class="seg-btn" data-log="app">RelayDeck</button>
             </div>
             <div class="inline-between gap-sm">
               <label class="check-row"><input type="checkbox" id="logAutoScroll" checked /><span>Auto-scroll</span></label>
@@ -431,7 +431,7 @@
             <div class="field">
               <label for="cfgToolsDir">Folder scrcpy / adb / gnirehtet</label>
               <div class="inline-form">
-                <input type="text" class="input mono" id="cfgToolsDir" placeholder="Otomatis dari folder Nodus.exe / Downloads" />
+                <input type="text" class="input mono" id="cfgToolsDir" placeholder="Otomatis dari folder RelayDeck.exe / Downloads" />
                 <button class="btn btn-subtle" id="redetectBtn">Deteksi Ulang</button>
                 <button class="btn btn-subtle" id="openToolsDirBtn">Buka Folder</button>
               </div>
@@ -446,7 +446,7 @@
             <div class="field-pair">
               <label class="check-row">
                 <input type="checkbox" id="cfgAutoStop" checked />
-                <span>Matikan gnirehtet &amp; scrcpy otomatis saat Nodus ditutup</span>
+                <span>Matikan gnirehtet &amp; scrcpy otomatis saat RelayDeck ditutup</span>
               </label>
 
               <label class="inline-label">Tema
