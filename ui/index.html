@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,7 +23,7 @@
         <button class="win-btn" id="winMaxBtn" title="Maximize" aria-label="Maximize">
           <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1"/></svg>
         </button>
-        <button class="win-btn win-close" id="winCloseBtn" title="Tutup" aria-label="Tutup">
+        <button class="win-btn win-close" id="winCloseBtn" title="Close" aria-label="Close">
           <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg>
         </button>
       </div>
@@ -35,27 +35,27 @@
         <div class="device-box" id="sidebarDeviceBox">
           <div class="device-row">
             <span class="dot" id="sidebarDot"></span>
-            <span class="device-label" id="sidebarDeviceLabel">Menunggu HP...</span>
+            <span class="device-label" id="sidebarDeviceLabel">Waiting for phone...</span>
           </div>
-          <select id="deviceSelect" class="device-select hidden" aria-label="Pilih Perangkat"></select>
+          <select id="deviceSelect" class="device-select hidden" aria-label="Select Device"></select>
         </div>
 
-        <nav class="nav" aria-label="Menu Utama">
+        <nav class="nav" aria-label="Main Navigation">
           <button class="nav-btn active" data-tab="kontrol">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            <span>Kontrol</span>
+            <span>Controls</span>
           </button>
           <button class="nav-btn" data-tab="transfer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Transfer File</span>
+            <span>File Transfer</span>
           </button>
           <button class="nav-btn" data-tab="bridge">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span>Teks &amp; Link</span>
+            <span>Text &amp; Links</span>
           </button>
           <button class="nav-btn" data-tab="log">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-            <span>Log &amp; Pengaturan</span>
+            <span>Logs &amp; Settings</span>
           </button>
         </nav>
       </div>
@@ -66,7 +66,7 @@
           <span class="sep">·</span>
           <span class="mono" id="miniBatt">--%</span>
         </div>
-        <button class="icon-btn" id="themeToggleBtn" title="Ganti Tema">
+        <button class="icon-btn" id="themeToggleBtn" title="Switch Theme">
           <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -74,45 +74,45 @@
     </aside>
 
     <main class="main-area">
-      <!-- TAB 1: KONTROL -->
+      <!-- TAB 1: CONTROLS -->
       <section id="tab-kontrol" class="tab-panel active">
         <header class="page-header">
           <div>
-            <h1>Kontrol Perangkat</h1>
+            <h1>Device Controls</h1>
           </div>
           <div class="header-actions">
             <button class="btn btn-subtle" id="restartAdbBtn">Restart ADB</button>
-            <button class="btn btn-subtle" id="redetectHeaderBtn">Cek Ulang</button>
+            <button class="btn btn-subtle" id="redetectHeaderBtn">Refresh</button>
           </div>
         </header>
 
         <div id="toolsAlert" class="banner banner-warn hidden">
           <div>
-            <strong>Tools ADB/scrcpy belum lengkap.</strong>
-            <span id="toolsAlertText">Taruh RelayDeck.exe di folder scrcpy atau atur foldernya di Pengaturan.</span>
+            <strong>Missing ADB/scrcpy tools.</strong>
+            <span id="toolsAlertText">Drop RelayDeck.exe into your scrcpy folder, or download official binaries in one click.</span>
           </div>
           <div class="btn-group">
-            <button class="btn btn-primary btn-sm" id="autoDownloadBannerBtn">Unduh Otomatis (Genymobile)</button>
-            <button class="btn btn-sm btn-subtle" id="goSettingsBtn">Pengaturan</button>
+            <button class="btn btn-primary btn-sm" id="autoDownloadBannerBtn">Auto Download (Genymobile)</button>
+            <button class="btn btn-sm btn-subtle" id="goSettingsBtn">Settings</button>
           </div>
         </div>
 
         <div id="unauthAlert" class="banner banner-warn hidden">
           <div>
-            <strong>Menunggu izin USB Debugging di HP.</strong>
-            <span>Buka kunci layar HP Samsung kamu lalu tekan <em>Izinkan</em> pada pop-up debugging USB.</span>
+            <strong>Waiting for USB Debugging permission.</strong>
+            <span>Unlock your phone and tap <em>Allow</em> on the USB debugging prompt.</span>
           </div>
         </div>
 
         <!-- Telemetry Strip -->
         <div class="panel glass telemetry-strip">
           <div class="tel-item">
-            <span class="tel-key">Perangkat</span>
-            <span class="tel-val" id="telModel">Belum terhubung</span>
+            <span class="tel-key">Device</span>
+            <span class="tel-val" id="telModel">Not connected</span>
             <span class="tel-sub mono" id="telAndroid">-</span>
           </div>
           <div class="tel-item">
-            <span class="tel-key">Baterai</span>
+            <span class="tel-key">Battery</span>
             <div class="tel-inline">
               <span class="tel-val mono" id="telLevel">--%</span>
               <span class="pill" id="telCharging">-</span>
@@ -120,7 +120,7 @@
             <span class="tel-sub" id="telPlugged">USB</span>
           </div>
           <div class="tel-item">
-            <span class="tel-key">Suhu HP</span>
+            <span class="tel-key">Temperature</span>
             <div class="tel-inline">
               <span class="tel-val mono" id="telTemp">--.-°C</span>
               <span class="pill" id="telTempBadge">-</span>
@@ -129,7 +129,7 @@
           </div>
           <div class="tel-item tel-storage">
             <div class="tel-storage-top">
-              <span class="tel-key">Penyimpanan</span>
+              <span class="tel-key">Storage</span>
               <span class="tel-sub mono" id="telStorageText">- / -</span>
             </div>
             <div class="progress-track">
@@ -145,44 +145,44 @@
           <div class="panel glass">
             <div class="panel-head">
               <div>
-                <h2>Mirror Layar (scrcpy)</h2>
-                <p class="muted">Ganti preset otomatis restart jendela mirror saja, koneksi gnirehtet tetap aktif.</p>
+                <h2>Screen Mirror (scrcpy)</h2>
+                <p class="muted">Switching presets restarts only the mirror window — gnirehtet stays connected.</p>
               </div>
-              <span class="status-tag" id="scrcpyStateTag">Mati</span>
+              <span class="status-tag" id="scrcpyStateTag">Off</span>
             </div>
 
             <div class="preset-list" id="presetList">
               <button class="preset-card active" data-preset="adem">
                 <div class="preset-title-row">
-                  <span class="preset-title">Mode Adem (Baca Komik)</span>
-                  <span class="preset-tag">Rekomendasi</span>
+                  <span class="preset-title">Cool Mode (Reading)</span>
+                  <span class="preset-tag">Recommended</span>
                 </div>
-                <span class="preset-meta mono">20 fps · 1080p · 2M · Layar HP Mati · Tanpa Audio</span>
+                <span class="preset-meta mono">20 fps · 1080p · 2M · Screen Off · No Audio</span>
               </button>
 
               <button class="preset-card" data-preset="seimbang">
                 <div class="preset-title-row">
-                  <span class="preset-title">Mode Seimbang</span>
+                  <span class="preset-title">Balanced</span>
                 </div>
-                <span class="preset-meta mono">30 fps · 1280p · 4M · Layar HP Mati · Dengan Audio</span>
+                <span class="preset-meta mono">30 fps · 1280p · 4M · Screen Off · Audio On</span>
               </button>
 
               <button class="preset-card" data-preset="normal">
                 <div class="preset-title-row">
-                  <span class="preset-title">Mode Full 60fps</span>
+                  <span class="preset-title">Full 60fps</span>
                 </div>
-                <span class="preset-meta mono">60 fps · Resolusi Penuh · Audio Aktif</span>
+                <span class="preset-meta mono">60 fps · Native Res · Audio On</span>
               </button>
             </div>
 
             <details class="custom-box" id="customPresetDetails">
-              <summary>Pengaturan Preset Custom</summary>
+              <summary>Custom Preset Options</summary>
               <div class="custom-grid">
-                <label class="check-row"><input type="checkbox" id="custScreenOff" checked /><span>Matikan layar fisik HP (-S)</span></label>
-                <label class="check-row"><input type="checkbox" id="custStayAwake" checked /><span>Jangan sleep saat USB (-w)</span></label>
-                <label class="check-row"><input type="checkbox" id="custNoAudio" checked /><span>Tanpa audio (--no-audio)</span></label>
+                <label class="check-row"><input type="checkbox" id="custScreenOff" checked /><span>Turn phone screen off (-S)</span></label>
+                <label class="check-row"><input type="checkbox" id="custStayAwake" checked /><span>Stay awake on USB (-w)</span></label>
+                <label class="check-row"><input type="checkbox" id="custNoAudio" checked /><span>Disable audio (--no-audio)</span></label>
                 <div class="field-row">
-                  <label>FPS Maks
+                  <label>Max FPS
                     <select id="custMaxFps" class="input">
                       <option value="15">15 fps</option>
                       <option value="20">20 fps</option>
@@ -191,13 +191,13 @@
                       <option value="60">60 fps</option>
                     </select>
                   </label>
-                  <label>Resolusi
+                  <label>Max Res
                     <select id="custMaxSize" class="input">
                       <option value="960">960p</option>
                       <option value="1080">1080p</option>
                       <option value="1280" selected>1280p</option>
                       <option value="1600">1600p</option>
-                      <option value="0">Asli</option>
+                      <option value="0">Native</option>
                     </select>
                   </label>
                   <label>Bitrate
@@ -209,13 +209,13 @@
                     </select>
                   </label>
                 </div>
-                <button class="btn btn-subtle btn-sm" id="applyCustomBtn">Pakai Custom</button>
+                <button class="btn btn-subtle btn-sm" id="applyCustomBtn">Apply Custom</button>
               </div>
             </details>
 
             <div class="panel-actions">
-              <button class="btn btn-primary" id="startScrcpyBtn">Buka Mirror</button>
-              <button class="btn btn-danger hidden" id="stopScrcpyBtn">Tutup Mirror</button>
+              <button class="btn btn-primary" id="startScrcpyBtn">Start Mirror</button>
+              <button class="btn btn-danger hidden" id="stopScrcpyBtn">Stop Mirror</button>
             </div>
           </div>
 
@@ -224,32 +224,32 @@
             <div class="panel glass">
               <div class="panel-head">
                 <div>
-                  <h2>Internet USB (gnirehtet)</h2>
-                  <p class="muted">Bagi internet PC ke HP lewat kabel USB tanpa terminal hitam dan anti bentrok port 31416.</p>
+                  <h2>USB Internet (gnirehtet)</h2>
+                  <p class="muted">Share PC internet with your phone over USB — zero terminal windows and no port 31416 conflicts.</p>
                 </div>
-                <span class="status-tag" id="gnirehtetStateTag">Mati</span>
+                <span class="status-tag" id="gnirehtetStateTag">Off</span>
               </div>
 
               <div class="panel-actions">
-                <button class="btn btn-primary" id="startGnirehtetBtn">Nyalakan Internet USB</button>
-                <button class="btn btn-danger hidden" id="stopGnirehtetBtn">Matikan</button>
+                <button class="btn btn-primary" id="startGnirehtetBtn">Start USB Internet</button>
+                <button class="btn btn-danger hidden" id="stopGnirehtetBtn">Stop</button>
                 <button class="btn btn-subtle" id="installGnirehtetBtn">Install gnirehtet.apk</button>
               </div>
-              <p class="hint" id="gnirehtetHint">Klik "Install gnirehtet.apk" sekali saja jika HP Android 14+ sempat memblokir target SDK lama.</p>
+              <p class="hint" id="gnirehtetHint">Run "Install gnirehtet.apk" once if Android 14+ blocks the older target SDK.</p>
             </div>
 
             <!-- Wireless ADB -->
             <div class="panel glass">
               <div class="panel-head">
                 <div>
-                  <h2>Mode Tanpa Kabel (Wi-Fi ADB)</h2>
-                  <p class="muted">Opsional jika laptop &amp; HP satu Wi-Fi dan ingin berhenti mengecas terus.</p>
+                  <h2>Wireless ADB (Wi-Fi)</h2>
+                  <p class="muted">Connect over local Wi-Fi when you want to unplug the USB cable.</p>
                 </div>
               </div>
               <div class="inline-form">
-                <button class="btn btn-subtle" id="enableTcpipBtn">Aktifkan Port 5555</button>
+                <button class="btn btn-subtle" id="enableTcpipBtn">Enable Port 5555</button>
                 <input type="text" class="input mono" id="wirelessAddrInput" placeholder="192.168.1.x:5555" />
-                <button class="btn btn-primary" id="connectWirelessBtn">Hubungkan</button>
+                <button class="btn btn-primary" id="connectWirelessBtn">Connect</button>
               </div>
             </div>
           </div>
@@ -258,13 +258,13 @@
         <!-- Quick Actions -->
         <div class="panel glass">
           <div class="panel-head-inline">
-            <h2>Aksi Cepat</h2>
-            <span class="muted">Langsung ke HP tanpa restart mirror</span>
+            <h2>Quick Actions</h2>
+            <span class="muted">Sent directly via ADB without restarting mirror</span>
           </div>
           <div class="quick-bar">
-            <button class="btn btn-primary" id="shotBtn">Screenshot + Copy Clipboard</button>
-            <button class="btn btn-subtle" data-key="sleep">Matikan Layar HP</button>
-            <button class="btn btn-subtle" data-key="wake">Bangunkan Layar</button>
+            <button class="btn btn-primary" id="shotBtn">Screenshot + Copy</button>
+            <button class="btn btn-subtle" data-key="sleep">Screen Off</button>
+            <button class="btn btn-subtle" data-key="wake">Wake Screen</button>
             <button class="btn btn-subtle" data-key="vol-up">Vol +</button>
             <button class="btn btn-subtle" data-key="vol-down">Vol -</button>
             <button class="btn btn-subtle" data-key="home">Home</button>
@@ -273,14 +273,14 @@
         </div>
       </section>
 
-      <!-- TAB 2: TRANSFER FILE -->
+      <!-- TAB 2: FILE TRANSFER -->
       <section id="tab-transfer" class="tab-panel">
         <header class="page-header">
           <div>
-            <h1>Transfer File Offline</h1>
+            <h1>Offline File Transfer</h1>
           </div>
           <div class="header-actions">
-            <button class="btn btn-subtle" id="openPullDirBtn">Buka Folder Unduhan PC</button>
+            <button class="btn btn-subtle" id="openPullDirBtn">Open PC Downloads</button>
           </div>
         </header>
 
@@ -288,7 +288,7 @@
           <!-- Push files -->
           <div class="panel glass">
             <div class="panel-head-inline">
-              <h2>Laptop ke HP</h2>
+              <h2>PC to Phone</h2>
               <select id="pushTargetDir" class="input input-sm">
                 <option value="/sdcard/Download">/sdcard/Download</option>
                 <option value="/sdcard/Pictures">/sdcard/Pictures</option>
@@ -298,25 +298,25 @@
               </select>
             </div>
             <div class="dropzone" id="pushDropzone">
-              <p>Tarik &amp; lepas foto, video, komik, atau dokumen ke sini</p>
-              <button class="btn btn-primary btn-sm" id="pushBrowseBtn">Pilih File</button>
+              <p>Drag &amp; drop photos, videos, comics, or documents here</p>
+              <button class="btn btn-primary btn-sm" id="pushBrowseBtn">Choose Files</button>
               <input type="file" id="pushFileInput" multiple class="hidden" />
             </div>
-            <div id="pushStatusText" class="hint">Siap mengirim file lewat kabel USB tanpa kuota.</div>
+            <div id="pushStatusText" class="hint">Transfers directly over USB with zero internet needed.</div>
           </div>
 
           <!-- Install APK -->
           <div class="panel glass">
             <div class="panel-head-inline">
-              <h2>Install APK Langsung</h2>
-              <span class="muted">Otomatis bypass targetSdk lama</span>
+              <h2>Quick APK Install</h2>
+              <span class="muted">Auto-bypass old targetSdk</span>
             </div>
             <div class="dropzone dropzone-compact" id="apkDropzone">
-              <p>Tarik file .apk ke sini untuk install cepat ke HP</p>
-              <button class="btn btn-subtle btn-sm" id="apkBrowseBtn">Pilih APK</button>
+              <p>Drop an .apk file here to install onto your phone</p>
+              <button class="btn btn-subtle btn-sm" id="apkBrowseBtn">Choose APK</button>
               <input type="file" id="apkFileInput" accept=".apk" class="hidden" />
             </div>
-            <div id="apkStatusText" class="hint">Mendukung update aplikasi (-r) dari desktop.</div>
+            <div id="apkStatusText" class="hint">Supports app updates (-r) straight from desktop.</div>
           </div>
         </div>
 
@@ -328,12 +328,12 @@
               <button class="chip" data-path="/sdcard/DCIM/Camera">Camera</button>
               <button class="chip" data-path="/sdcard/Pictures">Pictures</button>
               <button class="chip" data-path="/sdcard/Documents">Documents</button>
-              <button class="chip" data-path="/sdcard">Semua</button>
+              <button class="chip" data-path="/sdcard">All Files</button>
             </div>
             <div class="browser-right">
-              <button class="btn btn-subtle btn-sm" id="dirUpBtn">Naik</button>
-              <input type="search" class="input input-sm" id="fileSearchInput" placeholder="Cari file..." />
-              <button class="btn btn-subtle btn-sm" id="refreshFilesBtn">Muat Ulang</button>
+              <button class="btn btn-subtle btn-sm" id="dirUpBtn">Up</button>
+              <input type="search" class="input input-sm" id="fileSearchInput" placeholder="Filter files..." />
+              <button class="btn btn-subtle btn-sm" id="refreshFilesBtn">Reload</button>
             </div>
           </div>
 
@@ -343,51 +343,51 @@
             <table class="file-table">
               <thead>
                 <tr>
-                  <th>Nama</th>
-                  <th>Ukuran</th>
-                  <th>Diubah</th>
-                  <th class="col-actions">Aksi</th>
+                  <th>Name</th>
+                  <th>Size</th>
+                  <th>Modified</th>
+                  <th class="col-actions">Actions</th>
                 </tr>
               </thead>
               <tbody id="fileTableBody">
-                <tr><td colspan="4" class="empty-cell">Hubungkan HP untuk melihat file.</td></tr>
+                <tr><td colspan="4" class="empty-cell">Connect a phone to browse files.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: TEKS & LINK -->
+      <!-- TAB 3: TEXT & LINKS -->
       <section id="tab-bridge" class="tab-panel">
         <header class="page-header">
           <div>
-            <h1>Teks &amp; Link Cepat</h1>
+            <h1>Text &amp; Quick Links</h1>
           </div>
         </header>
 
         <div class="grid-2">
           <div class="panel glass">
-            <h2>Buka Link di Browser HP</h2>
-            <p class="muted">Tempel URL dari laptop lalu langsung buka di browser HP tanpa kirim lewat chat.</p>
+            <h2>Open URL on Phone</h2>
+            <p class="muted">Paste any link from your PC and launch it directly in your phone browser.</p>
             <div class="stack-form">
-              <input type="url" class="input" id="urlBridgeInput" placeholder="https://contoh.com" />
+              <input type="url" class="input" id="urlBridgeInput" placeholder="https://example.com" />
               <div class="inline-between">
-                <label class="check-row"><input type="checkbox" id="saveUrlNote" checked /><span>Simpan ke riwayat</span></label>
-                <button class="btn btn-primary" id="sendUrlBtn">Buka di HP</button>
+                <label class="check-row"><input type="checkbox" id="saveUrlNote" checked /><span>Save to history</span></label>
+                <button class="btn btn-primary" id="sendUrlBtn">Open on Phone</button>
               </div>
             </div>
           </div>
 
           <div class="panel glass">
-            <h2>Ketik Teks ke Kolom Aktif HP</h2>
-            <p class="muted">Ketuk kolom input di HP lalu kirim teks pendek/password/link dari sini. Saat mirror scrcpy aktif, Ctrl+C / Ctrl+V dua arah juga otomatis sinkron.</p>
+            <h2>Type Text to Phone</h2>
+            <p class="muted">Tap an input field on your phone, then send text here. Two-way Ctrl+C / Ctrl+V also syncs automatically while mirroring.</p>
             <div class="stack-form">
-              <textarea class="input textarea" id="textBridgeInput" rows="3" placeholder="Tulis teks ASCII di sini..."></textarea>
+              <textarea class="input textarea" id="textBridgeInput" rows="3" placeholder="Enter ASCII text..."></textarea>
               <div class="inline-between">
-                <label class="check-row"><input type="checkbox" id="saveTextNote" checked /><span>Simpan ke catatan</span></label>
+                <label class="check-row"><input type="checkbox" id="saveTextNote" checked /><span>Save to notes</span></label>
                 <div class="btn-group">
-                  <button class="btn btn-subtle" id="saveNoteOnlyBtn">Simpan Saja</button>
-                  <button class="btn btn-primary" id="sendTextBtn">Ketik ke HP</button>
+                  <button class="btn btn-subtle" id="saveNoteOnlyBtn">Save Only</button>
+                  <button class="btn btn-primary" id="sendTextBtn">Type to Phone</button>
                 </div>
               </div>
             </div>
@@ -396,20 +396,20 @@
 
         <div class="panel glass">
           <div class="panel-head-inline">
-            <h2>Riwayat &amp; Catatan Cepat</h2>
-            <span class="muted">Tersimpan lokal di PC</span>
+            <h2>History &amp; Quick Notes</h2>
+            <span class="muted">Stored locally on PC</span>
           </div>
           <div id="notesList" class="notes-list">
-            <div class="empty-cell">Belum ada catatan tersimpan.</div>
+            <div class="empty-cell">No saved notes yet.</div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: LOG & PENGATURAN -->
+      <!-- TAB 4: LOGS & SETTINGS -->
       <section id="tab-log" class="tab-panel">
         <header class="page-header">
           <div>
-            <h1>Log &amp; Pengaturan</h1>
+            <h1>Logs &amp; Settings</h1>
           </div>
         </header>
 
@@ -422,54 +422,54 @@
             </div>
             <div class="inline-between gap-sm">
               <label class="check-row"><input type="checkbox" id="logAutoScroll" checked /><span>Auto-scroll</span></label>
-              <button class="btn btn-subtle btn-sm" id="clearLogsBtn">Bersihkan</button>
+              <button class="btn btn-subtle btn-sm" id="clearLogsBtn">Clear</button>
             </div>
           </div>
-          <pre class="log-view mono" id="logViewport">Belum ada catatan log.</pre>
+          <pre class="log-view mono" id="logViewport">No logs yet.</pre>
         </div>
 
         <div class="panel glass">
-          <h2>Pengaturan Tools &amp; Aplikasi</h2>
+          <h2>Tools &amp; App Settings</h2>
           <div class="settings-grid">
             <div class="field">
-              <label for="cfgToolsDir">Folder scrcpy / adb / gnirehtet</label>
+              <label for="cfgToolsDir">scrcpy / adb / gnirehtet folder</label>
               <div class="inline-form">
-                <input type="text" class="input mono" id="cfgToolsDir" placeholder="Otomatis dari folder RelayDeck.exe / Downloads" />
-                <button class="btn btn-primary" id="autoDownloadBtn">Unduh Resmi (Genymobile)</button>
-                <button class="btn btn-subtle" id="redetectBtn">Deteksi Ulang</button>
-                <button class="btn btn-subtle" id="openToolsDirBtn">Buka Folder</button>
+                <input type="text" class="input mono" id="cfgToolsDir" placeholder="Auto-detected from RelayDeck.exe folder or Downloads" />
+                <button class="btn btn-primary" id="autoDownloadBtn">Auto Download (Genymobile)</button>
+                <button class="btn btn-subtle" id="redetectBtn">Rescan</button>
+                <button class="btn btn-subtle" id="openToolsDirBtn">Open Folder</button>
               </div>
               <div class="tool-badges" id="toolBadges"></div>
             </div>
 
             <div class="field">
-              <label for="cfgPullDir">Folder Unduhan &amp; Screenshot di PC</label>
+              <label for="cfgPullDir">PC Downloads &amp; Screenshots folder</label>
               <input type="text" class="input mono" id="cfgPullDir" />
             </div>
 
             <div class="field-pair">
               <label class="check-row">
                 <input type="checkbox" id="cfgAutoStop" checked />
-                <span>Matikan gnirehtet &amp; scrcpy otomatis saat RelayDeck ditutup</span>
+                <span>Stop gnirehtet &amp; scrcpy automatically on exit</span>
               </label>
 
-              <label class="inline-label">Tema
+              <label class="inline-label">Theme
                 <select id="cfgTheme" class="input input-sm">
-                  <option value="dark">Gelap (Linear Obsidian)</option>
-                  <option value="light">Terang</option>
+                  <option value="dark">Dark (Obsidian)</option>
+                  <option value="light">Light</option>
                 </select>
               </label>
             </div>
 
             <div class="panel-actions">
-              <button class="btn btn-primary" id="saveSettingsBtn">Simpan Pengaturan</button>
+              <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
             </div>
           </div>
         </div>
 
         <div class="panel glass">
-          <h2>Kredit &amp; Lisensi Upstream</h2>
-          <p class="muted">RelayDeck adalah antarmuka desktop independen yang memanggil binary resmi dari proyek open-source berikut:</p>
+          <h2>Upstream Credits &amp; Licenses</h2>
+          <p class="muted">RelayDeck is an independent desktop companion that invokes official binaries from these open-source projects:</p>
           <div class="notes-list" style="margin-top: 10px;">
             <div class="note-item">
               <div class="note-main">
@@ -499,11 +499,11 @@
   <!-- Custom In-App Confirm Modal (no native alert/confirm) -->
   <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal glass">
-      <h3 id="confirmTitle">Konfirmasi</h3>
+      <h3 id="confirmTitle">Confirm</h3>
       <p id="confirmMessage" class="muted"></p>
       <div class="modal-actions">
-        <button class="btn btn-subtle" id="confirmCancelBtn">Batal</button>
-        <button class="btn btn-danger" id="confirmOkBtn">Lanjutkan</button>
+        <button class="btn btn-subtle" id="confirmCancelBtn">Cancel</button>
+        <button class="btn btn-danger" id="confirmOkBtn">Continue</button>
       </div>
     </div>
   </div>

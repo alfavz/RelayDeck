@@ -143,11 +143,11 @@
       const miss = [];
       if (!tools.hasAdb) miss.push('adb.exe');
       if (!tools.hasScrcpy) miss.push('scrcpy.exe');
-      $('#toolsAlertText').textContent = `Belum ketemu: ${miss.join(', ')}. Taruh RelayDeck.exe di folder scrcpy atau atur foldernya di Pengaturan.`;
+      $('#toolsAlertText').textContent = `Missing: ${miss.join(', ')}. Drop RelayDeck.exe into your scrcpy folder or use Auto Download.`;
     }
     $('#gnirehtetHint').textContent = tools.hasGnirehtet
-      ? 'Klik "Install gnirehtet.apk" sekali saja jika HP Android 14+ memblokir target SDK lama.'
-      : 'gnirehtet.exe belum ditemukan di folder tools. Ekstrak zip gnirehtet-rust ke folder scrcpy.';
+      ? 'Run "Install gnirehtet.apk" once if Android 14+ blocks the older target SDK.'
+      : 'gnirehtet.exe not found yet. Extract gnirehtet-rust into your tools folder or click Auto Download.';
 
     if (document.activeElement !== $('#cfgToolsDir')) {
       $('#cfgToolsDir').value = d.config?.toolsDir || tools.dir || '';
@@ -162,7 +162,7 @@
       ['scrcpy', tools.hasScrcpy],
       ['gnirehtet', tools.hasGnirehtet],
       ['gnirehtet.apk', tools.hasGnirehtetApk],
-    ].map(([name, ok]) => `<span class="pill ${ok ? 'ok' : 'warn'}">${esc(name)}: ${ok ? 'Siap' : 'Belum ada'}</span>`).join('');
+    ].map(([name, ok]) => `<span class="pill ${ok ? 'ok' : 'warn'}">${esc(name)}: ${ok ? 'Ready' : 'Missing'}</span>`).join('');
 
     // Devices & sidebar status
     const devs = d.devices || [];
@@ -171,11 +171,11 @@
     dot.classList.remove('ok', 'warn');
 
     if (!selDev) {
-      $('#sidebarDeviceLabel').textContent = 'Menunggu HP...';
+      $('#sidebarDeviceLabel').textContent = 'Waiting for phone...';
       $('#unauthAlert').classList.add('hidden');
     } else if (selDev.state === 'unauthorized') {
       dot.classList.add('warn');
-      $('#sidebarDeviceLabel').textContent = `${selDev.serial} (Perlu izin)`;
+      $('#sidebarDeviceLabel').textContent = `${selDev.serial} (Allow USB)`;
       $('#unauthAlert').classList.remove('hidden');
     } else if (selDev.state === 'device') {
       dot.classList.add('ok');
@@ -202,36 +202,36 @@
       $('#telAndroid').textContent = tel.androidVersion ? `Android ${tel.androidVersion} · ${tel.serial}` : tel.serial;
       $('#telLevel').textContent = `${tel.level}%`;
       const chMap = {
-        charging: ['Mengisi', 'ok'],
-        paused: ['Ditahan (Proteksi)', 'ok'],
-        full: ['Penuh', 'ok'],
-        discharging: ['Tidak dicas', ''],
+        charging: ['Charging', 'ok'],
+        paused: ['Paused (Protected)', 'ok'],
+        full: ['Full', 'ok'],
+        discharging: ['On Battery', ''],
       };
       const [chLabel, chCls] = chMap[tel.chargingState] || [tel.chargingState || '-', ''];
       const chPill = $('#telCharging');
       chPill.textContent = chLabel;
       chPill.className = `pill ${chCls}`;
 
-      const plugMap = { usb: 'Kabel USB', ac: 'Charger AC', wireless: 'Nirkabel', none: 'Baterai' };
+      const plugMap = { usb: 'USB Cable', ac: 'AC Charger', wireless: 'Wireless', none: 'Battery' };
       $('#telPlugged').textContent = plugMap[tel.plugged] || tel.plugged;
 
       $('#telTemp').textContent = `${Number(tel.tempC).toFixed(1)}°C`;
       const tempBadge = $('#telTempBadge');
-      const tLabel = tel.tempStatus === 'panas' ? 'Panas' : (tel.tempStatus === 'hangat' ? 'Hangat' : 'Adem');
+      const tLabel = tel.tempStatus === 'panas' ? 'Hot' : (tel.tempStatus === 'hangat' ? 'Warm' : 'Cool');
       const tCls = tel.tempStatus === 'panas' ? 'danger' : (tel.tempStatus === 'hangat' ? 'warn' : 'ok');
       tempBadge.textContent = tLabel;
       tempBadge.className = `pill ${tCls}`;
-      $('#telUpdated').textContent = `Update ${tel.updatedAt}`;
+      $('#telUpdated').textContent = `Updated ${tel.updatedAt}`;
 
       $('#telStorageText').textContent = `${formatBytes(tel.storageUsed)} / ${formatBytes(tel.storageTotal)}`;
       $('#telStorageBar').style.width = `${Math.min(100, Math.max(0, tel.storageUsedPct || 0))}%`;
-      $('#telStoragePct').textContent = tel.storageAvail ? `Sisa ${formatBytes(tel.storageAvail)} (${tel.storageUsedPct}%)` : '-';
+      $('#telStoragePct').textContent = tel.storageAvail ? `${formatBytes(tel.storageAvail)} free (${tel.storageUsedPct}%)` : '-';
 
       $('#miniTemp').textContent = `${Number(tel.tempC).toFixed(1)}°C`;
       $('#miniBatt').textContent = `${tel.level}%`;
     } else {
-      $('#telModel').textContent = selDev ? (selDev.model || selDev.serial) : 'Belum terhubung';
-      $('#telAndroid').textContent = selDev ? `Status: ${selDev.state}` : 'Colok kabel USB dengan Debugging USB aktif';
+      $('#telModel').textContent = selDev ? (selDev.model || selDev.serial) : 'Not connected';
+      $('#telAndroid').textContent = selDev ? `Status: ${selDev.state}` : 'Plug in via USB with USB Debugging enabled';
       $('#telLevel').textContent = '--%';
       $('#telCharging').textContent = '-';
       $('#telCharging').className = 'pill';
@@ -250,14 +250,14 @@
     // Running states
     const scRunning = !!d.process?.scrcpyRunning;
     const scTag = $('#scrcpyStateTag');
-    scTag.textContent = scRunning ? `Aktif · ${d.process.scrcpyPreset}` : 'Mati';
+    scTag.textContent = scRunning ? `Active · ${d.process.scrcpyPreset}` : 'Off';
     scTag.classList.toggle('running', scRunning);
-    $('#startScrcpyBtn').textContent = scRunning ? 'Restart Mirror' : 'Buka Mirror';
+    $('#startScrcpyBtn').textContent = scRunning ? 'Restart Mirror' : 'Start Mirror';
     $('#stopScrcpyBtn').classList.toggle('hidden', !scRunning);
 
     const gnRunning = !!d.process?.gnirehtetRunning;
     const gnTag = $('#gnirehtetStateTag');
-    gnTag.textContent = gnRunning ? 'Aktif' : 'Mati';
+    gnTag.textContent = gnRunning ? 'Active' : 'Off';
     gnTag.classList.toggle('running', gnRunning);
     $('#startGnirehtetBtn').classList.toggle('hidden', gnRunning);
     $('#stopGnirehtetBtn').classList.toggle('hidden', !gnRunning);
@@ -268,19 +268,19 @@
   function renderNotes(notes) {
     const host = $('#notesList');
     if (!notes.length) {
-      host.innerHTML = '<div class="empty-cell">Belum ada catatan tersimpan.</div>';
+      host.innerHTML = '<div class="empty-cell">No saved notes yet.</div>';
       return;
     }
     host.innerHTML = notes.map((n) => `
       <div class="note-item" data-id="${esc(n.id)}">
         <div class="note-main">
           <div class="note-text ${n.kind === 'url' ? 'mono' : ''}">${esc(n.text)}</div>
-          <div class="note-meta">${n.kind === 'url' ? 'Link' : 'Teks'} · ${esc(n.createdAt)}</div>
+          <div class="note-meta">${n.kind === 'url' ? 'Link' : 'Text'} · ${esc(n.createdAt)}</div>
         </div>
         <div class="note-actions">
-          <button class="btn btn-subtle btn-sm note-copy">Salin</button>
-          ${n.kind === 'url' ? '<button class="btn btn-primary btn-sm note-open">Buka di HP</button>' : '<button class="btn btn-primary btn-sm note-type">Ketik ke HP</button>'}
-          <button class="btn btn-danger btn-sm note-del">Hapus</button>
+          <button class="btn btn-subtle btn-sm note-copy">Copy</button>
+          ${n.kind === 'url' ? '<button class="btn btn-primary btn-sm note-open">Open</button>' : '<button class="btn btn-primary btn-sm note-type">Type</button>'}
+          <button class="btn btn-danger btn-sm note-del">Delete</button>
         </div>
       </div>
     `).join('');
@@ -291,7 +291,7 @@
     const q = ($('#fileSearchInput').value || '').trim().toLowerCase();
     const list = state.remoteEntries.filter((e) => !q || e.name.toLowerCase().includes(q));
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">Folder kosong atau tidak ada file cocok.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">Folder is empty or no matching files.</td></tr>';
       return;
     }
     tbody.innerHTML = list.map((e) => `
@@ -302,8 +302,8 @@
         <td class="mono">${e.isDir ? '-' : formatBytes(e.size)}</td>
         <td class="mono">${esc(e.modTime)}</td>
         <td class="col-actions">
-          ${e.isDir ? '<button class="btn btn-subtle btn-sm row-open">Buka</button>' : '<button class="btn btn-primary btn-sm row-pull">Tarik</button>'}
-          <button class="btn btn-danger btn-sm row-del">Hapus</button>
+          ${e.isDir ? '<button class="btn btn-subtle btn-sm row-open">Open</button>' : '<button class="btn btn-primary btn-sm row-pull">Pull</button>'}
+          <button class="btn btn-danger btn-sm row-del">Delete</button>
         </td>
       </tr>
     `).join('');
@@ -330,13 +330,13 @@
     for (const f of fileList) {
       form.append('files', f, f.name);
     }
-    statusEl.textContent = `Mengirim ${fileList.length} file ke HP...`;
+    statusEl.textContent = `Sending ${fileList.length} file(s) to phone...`;
     try {
       const serial = state.data?.selectedSerial || '';
       const dir = $('#pushTargetDir').value;
       const url = `${endpoint}?serial=${encodeURIComponent(serial)}&dir=${encodeURIComponent(dir)}`;
       const res = await api(url, { method: 'POST', body: form });
-      const msg = res.results ? res.results.join('; ') : `${(res.paths || []).length} file terkirim ke ${dir}`;
+      const msg = res.results ? res.results.join('; ') : `Sent ${(res.paths || []).length} file(s) to ${dir}`;
       statusEl.textContent = msg;
       toast(msg, 'ok');
       if (endpoint.includes('/push') && state.activeTab === 'transfer') {
@@ -363,7 +363,7 @@
       const items = logs[state.activeLog] || [];
       const view = $('#logViewport');
       if (!items.length) {
-        view.textContent = 'Belum ada catatan log.';
+        view.textContent = 'No logs yet.';
         return;
       }
       view.textContent = items.map((x) => `[${x.time}] ${x.line}`).join('\n');
@@ -380,7 +380,7 @@
         payload.custom = readCustomPresetFromUI();
       }
       await postJSON('/api/scrcpy/start', payload);
-      toast(`Mirror aktif (${preset})`, 'ok');
+      toast(`Mirror started (${preset})`, 'ok');
       await refreshState();
     } catch (err) {
       toast(err.message, 'err');
@@ -441,7 +441,7 @@
     $('#startScrcpyBtn').addEventListener('click', () => startScrcpy(state.selectedPreset || 'adem'));
     $('#stopScrcpyBtn').addEventListener('click', async () => {
       await postJSON('/api/scrcpy/stop');
-      toast('Mirror ditutup', 'ok');
+      toast('Mirror stopped', 'ok');
       await refreshState();
     });
 
@@ -449,7 +449,7 @@
     $('#startGnirehtetBtn').addEventListener('click', async () => {
       try {
         await postJSON('/api/gnirehtet/start');
-        toast('Internet USB aktif — cek pop-up VPN di HP jika baru pertama kali', 'ok');
+        toast('USB internet started — accept the VPN prompt on your phone if asked', 'ok');
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
@@ -457,14 +457,14 @@
     });
     $('#stopGnirehtetBtn').addEventListener('click', async () => {
       await postJSON('/api/gnirehtet/stop');
-      toast('Internet USB dimatikan', 'ok');
+      toast('USB internet stopped', 'ok');
       await refreshState();
     });
     $('#installGnirehtetBtn').addEventListener('click', async () => {
-      toast('Memasang gnirehtet.apk ke HP...', 'ok');
+      toast('Installing gnirehtet.apk...', 'ok');
       try {
         await postJSON('/api/gnirehtet/install');
-        toast('gnirehtet.apk berhasil dipasang', 'ok');
+        toast('gnirehtet.apk installed', 'ok');
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -475,7 +475,7 @@
       try {
         const res = await postJSON('/api/device/action', { action: 'tcpip' });
         if (res.addr) $('#wirelessAddrInput').value = res.addr;
-        toast(res.message || 'Port 5555 aktif', 'ok');
+        toast(res.message || 'Port 5555 enabled', 'ok');
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -483,7 +483,7 @@
     $('#connectWirelessBtn').addEventListener('click', async () => {
       try {
         const res = await postJSON('/api/device/action', { action: 'connect-wireless', addr: $('#wirelessAddrInput').value });
-        toast(res.message || 'Tersambung', 'ok');
+        toast(res.message || 'Connected', 'ok');
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
@@ -493,7 +493,7 @@
     $('#shotBtn').addEventListener('click', async () => {
       try {
         const res = await postJSON('/api/device/screenshot');
-        toast(res.clipboard ? 'Screenshot tersimpan & disalin ke clipboard (Ctrl+V)' : `Screenshot tersimpan: ${res.path}`, 'ok');
+        toast(res.clipboard ? 'Screenshot saved & copied to clipboard (Ctrl+V)' : `Screenshot saved: ${res.path}`, 'ok');
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -558,21 +558,21 @@
         return;
       }
       if (e.target.closest('.row-pull')) {
-        toast(`Menarik ${name}...`, 'ok');
+        toast(`Pulling ${name}...`, 'ok');
         try {
           const res = await postJSON('/api/files/pull', { remotePath: p });
-          toast(`Tersimpan di ${res.localPath}`, 'ok');
+          toast(`Saved to ${res.localPath}`, 'ok');
         } catch (err) {
           toast(err.message, 'err');
         }
         return;
       }
       if (e.target.closest('.row-del')) {
-        const ok = await confirmDialog('Hapus File di HP', `Yakin hapus "${name}" dari penyimpanan HP?`);
+        const ok = await confirmDialog('Delete File', `Delete "${name}" from phone storage?`, 'Delete');
         if (!ok) return;
         try {
           await postJSON('/api/files/delete', { remotePath: p });
-          toast(`${name} dihapus`, 'ok');
+          toast(`${name} deleted`, 'ok');
           loadFiles(state.currentRemoteDir);
         } catch (err) {
           toast(err.message, 'err');
@@ -586,7 +586,7 @@
       if (!url) return;
       try {
         await postJSON('/api/bridge/open-url', { url, saveNote: $('#saveUrlNote').checked });
-        toast('Link dibuka di HP', 'ok');
+        toast('Opened on phone', 'ok');
         $('#urlBridgeInput').value = '';
         await refreshState();
       } catch (err) {
@@ -599,7 +599,7 @@
       if (!text.trim()) return;
       try {
         await postJSON('/api/bridge/type-text', { text, saveNote: $('#saveTextNote').checked });
-        toast('Teks diketik ke HP', 'ok');
+        toast('Sent text to phone', 'ok');
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
@@ -611,7 +611,7 @@
       if (!text) return;
       try {
         await postJSON('/api/notes', { text, kind: /^https?:\/\//i.test(text) ? 'url' : 'text' });
-        toast('Disimpan ke riwayat', 'ok');
+        toast('Saved to notes', 'ok');
         $('#textBridgeInput').value = '';
         await refreshState();
       } catch (err) {
@@ -629,17 +629,17 @@
       if (e.target.closest('.note-copy')) {
         try {
           await postJSON('/api/clipboard/copy', { text: note.text });
-          toast('Disalin ke clipboard', 'ok');
+          toast('Copied to clipboard', 'ok');
         } catch (_) {
           navigator.clipboard?.writeText(note.text);
-          toast('Disalin ke clipboard', 'ok');
+          toast('Copied to clipboard', 'ok');
         }
         return;
       }
       if (e.target.closest('.note-open')) {
         try {
           await postJSON('/api/bridge/open-url', { url: note.text, saveNote: false });
-          toast('Link dibuka di HP', 'ok');
+          toast('Opened on phone', 'ok');
         } catch (err) {
           toast(err.message, 'err');
         }
@@ -648,7 +648,7 @@
       if (e.target.closest('.note-type')) {
         try {
           await postJSON('/api/bridge/type-text', { text: note.text, saveNote: false });
-          toast('Teks diketik ke HP', 'ok');
+          toast('Sent text to phone', 'ok');
         } catch (err) {
           toast(err.message, 'err');
         }
@@ -677,7 +677,7 @@
     const redetect = async () => {
       try {
         await postJSON('/api/settings/redetect');
-        toast('Pengecekan tools selesai', 'ok');
+        toast('Tools refreshed', 'ok');
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
@@ -687,10 +687,10 @@
     $('#redetectHeaderBtn').addEventListener('click', redetect);
     const downloadTools = async (btn) => {
       if (btn) btn.disabled = true;
-      toast('Mengunduh scrcpy & gnirehtet resmi dari Genymobile...', 'ok');
+      toast('Downloading official scrcpy & gnirehtet from Genymobile...', 'ok');
       try {
         const res = await postJSON('/api/tools/download');
-        toast('scrcpy & gnirehtet resmi siap dipakai', 'ok');
+        toast('Official tools downloaded and ready', 'ok');
         if (res.tools?.dir) $('#cfgToolsDir').value = res.tools.dir;
         await refreshState();
       } catch (err) {
@@ -702,10 +702,10 @@
     $('#autoDownloadBtn')?.addEventListener('click', (e) => downloadTools(e.currentTarget));
     $('#autoDownloadBannerBtn')?.addEventListener('click', (e) => downloadTools(e.currentTarget));
     $('#restartAdbBtn').addEventListener('click', async () => {
-      toast('Memulai ulang server ADB...', 'ok');
+      toast('Restarting ADB server...', 'ok');
       try {
         await postJSON('/api/adb/restart');
-        toast('Server ADB aktif kembali', 'ok');
+        toast('ADB server restarted', 'ok');
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
@@ -721,7 +721,7 @@
           autoStopGnirehtet: $('#cfgAutoStop').checked,
           theme: $('#cfgTheme').value,
         });
-        toast('Pengaturan tersimpan', 'ok');
+        toast('Settings saved', 'ok');
         await refreshState();
       } catch (err) {
         toast(err.message, 'err');
