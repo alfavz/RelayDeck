@@ -55,6 +55,8 @@ var (
 	procReleaseCapture   = u32.NewProc("ReleaseCapture")
 	procMonitorFromWin   = u32.NewProc("MonitorFromWindow")
 	procGetMonitorInfo   = u32.NewProc("GetMonitorInfoW")
+	procSetDpiContext    = u32.NewProc("SetProcessDpiAwarenessContext")
+	procSetDpiAware      = u32.NewProc("SetProcessDPIAware")
 	procDwmSetAttr       = dwmapi.NewProc("DwmSetWindowAttribute")
 	procDwmExtendFrame   = dwmapi.NewProc("DwmExtendFrameIntoClientArea")
 )
@@ -95,6 +97,19 @@ type winController struct {
 	wv       webview2.WebView
 	hwnd     uintptr
 	origProc uintptr
+}
+
+// enableDPIAwareness prevents Windows bitmap upscaling (blurry UI) on 125%/150% laptop displays.
+func enableDPIAwareness() {
+	const perMonitorAwareV2 = ^uintptr(3) // (DPI_AWARENESS_CONTEXT)-4
+	if err := procSetDpiContext.Find(); err == nil {
+		if r, _, _ := procSetDpiContext.Call(perMonitorAwareV2); r != 0 {
+			return
+		}
+	}
+	if err := procSetDpiAware.Find(); err == nil {
+		_, _, _ = procSetDpiAware.Call()
+	}
 }
 
 func attachCustomWindow(wv webview2.WebView, dark bool) *winController {

@@ -20,6 +20,7 @@ import (
 )
 
 func main() {
+	enableDPIAwareness()
 	cfgPath, err := config.DefaultConfigPath()
 	if err != nil {
 		showError("RelayDeck Error", fmt.Sprintf("Gagal menentukan lokasi konfigurasi: %v", err))
