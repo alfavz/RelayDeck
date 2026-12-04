@@ -4,7 +4,7 @@ Lightweight Windows desktop control center for `scrcpy`, `gnirehtet`, offline US
 
 ## Download
 
-- **Windows 64-bit (`RelayDeck.exe`):** available on the [Releases](https://github.com/alfavz/nodus/releases/latest) page.
+- **Windows 64-bit (`RelayDeck.exe`):** available on the [Releases](https://github.com/alfavz/RelayDeck/releases/latest) page.
 
 ## Preview
 
