@@ -210,6 +210,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/logs/clear", s.handleClearLogs)
 	mux.HandleFunc("/api/scrcpy/start", s.handleScrcpyStart)
 	mux.HandleFunc("/api/scrcpy/stop", s.handleScrcpyStop)
+	mux.HandleFunc("/api/scrcpy/record/start", s.handleRecordStart)
+	mux.HandleFunc("/api/scrcpy/record/stop", s.handleRecordStop)
+	mux.HandleFunc("/api/apps", s.handleListApps)
 	mux.HandleFunc("/api/gnirehtet/start", s.handleGnirehtetStart)
 	mux.HandleFunc("/api/gnirehtet/stop", s.handleGnirehtetStop)
 	mux.HandleFunc("/api/gnirehtet/install", s.handleGnirehtetInstall)
@@ -376,6 +379,54 @@ func (s *Server) handleScrcpyStop(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mgr.StopScrcpy()
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+func (s *Server) handleRecordStart(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "method not supported")
+		return
+	}
+	serial, err := s.activeReadySerial("")
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	recDir := filepath.Join(s.store.Get().PullDir, "Recordings")
+	outPath, err := s.mgr.StartRecording(s.Tools(), serial, recDir)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "path": outPath})
+}
+
+func (s *Server) handleRecordStop(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, http.StatusMethodNotAllowed, "method not supported")
+		return
+	}
+	s.mgr.StopRecording()
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+}
+
+func (s *Server) handleListApps(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method not supported")
+		return
+	}
+	serial, err := s.activeReadySerial(r.URL.Query().Get("serial"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
+	defer cancel()
+	apps, err := s.adbClient.ListApps(ctx, s.Tools().Scrcpy, serial)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"apps": apps})
 }
 
 func (s *Server) handleGnirehtetStart(w http.ResponseWriter, r *http.Request) {

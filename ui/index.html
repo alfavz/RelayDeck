@@ -13,7 +13,7 @@
       <div class="titlebar-brand">
         <img src="/favicon.png" alt="RelayDeck" class="titlebar-icon" />
         <span class="titlebar-name">RelayDeck</span>
-        <span class="titlebar-ver">v1.0</span>
+        <span class="titlebar-ver">v1.0.1</span>
       </div>
       <div class="titlebar-drag-area"></div>
       <div class="titlebar-controls" data-no-drag="true">
@@ -201,6 +201,13 @@
                 <span class="preset-meta mono">60 fps · Native Res · Audio On</span>
               </button>
 
+              <button class="preset-card" data-preset="gaming">
+                <div class="preset-title-row">
+                  <span class="preset-title">Gaming (Low Latency)</span>
+                </div>
+                <span class="preset-meta mono">60 fps · 8M · Screen Off · Audio On</span>
+              </button>
+
               <button class="preset-card" data-preset="desktop">
                 <div class="preset-title-row">
                   <span class="preset-title">Desktop Auto-Fit (Fullscreen)</span>
@@ -217,14 +224,39 @@
                 <label class="check-row"><input type="checkbox" id="custStayAwake" checked /><span>Stay awake on USB (-w)</span></label>
                 <label class="check-row"><input type="checkbox" id="custNoAudio" checked /><span>Disable audio (--no-audio)</span></label>
                 <label class="check-row"><input type="checkbox" id="custFullscreen" /><span>Start fullscreen (-f)</span></label>
+                <label class="check-row"><input type="checkbox" id="custKeepVdContent" checked /><span>Keep apps alive on close (--no-vd-destroy-content)</span></label>
+                <label class="check-row"><input type="checkbox" id="custGamepadUhid" /><span>Virtual Xbox gamepad (--gamepad=uhid)</span></label>
                 <div class="field-row">
                   <label>Virtual Display
                     <select id="custNewDisplay" class="input">
                       <option value="">Off</option>
                       <option value="1280x720">1280x720 (16:9)</option>
                       <option value="1920x1080">1920x1080 (16:9)</option>
+                      <option value="1920x1200/240">1920x1200/240</option>
                     </select>
                   </label>
+                  <label>Audio Source
+                    <select id="custAudioSource" class="input">
+                      <option value="">Default</option>
+                      <option value="output">Device Audio</option>
+                      <option value="mic-voice-communication">Mic (Voice)</option>
+                      <option value="mic-unprocessed">Mic (Raw)</option>
+                    </select>
+                  </label>
+                  <label>Video Codec
+                    <select id="custVideoCodec" class="input">
+                      <option value="">H.264</option>
+                      <option value="h265">H.265</option>
+                      <option value="av1">AV1</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="inline-form">
+                  <select id="custStartApp" class="input">
+                    <option value="">Launch App (--start-app): None</option>
+                  </select>
+                  <button class="btn btn-subtle btn-sm" id="loadAppsBtn" type="button">Load Apps</button>
+                </div>
                   <label>Max FPS
                     <select id="custMaxFps" class="input">
                       <option value="15">15 fps</option>
@@ -306,6 +338,7 @@
           </div>
           <div class="quick-bar">
             <button class="btn btn-primary" id="shotBtn">Screenshot + Copy</button>
+            <button class="btn btn-subtle" id="recordToggleBtn">Record MP4</button>
             <button class="btn btn-subtle" data-key="sleep">Screen Off</button>
             <button class="btn btn-subtle" data-key="wake">Wake Screen</button>
             <button class="btn btn-subtle" data-key="vol-up">Vol +</button>

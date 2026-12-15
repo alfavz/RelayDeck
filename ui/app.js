@@ -110,7 +110,12 @@
       stayAwake: $('#custStayAwake').checked,
       noAudio: $('#custNoAudio').checked,
       fullscreen: $('#custFullscreen').checked,
+      keepVdContent: $('#custKeepVdContent').checked,
+      gamepadUhid: $('#custGamepadUhid').checked,
       newDisplay: $('#custNewDisplay').value || '',
+      audioSource: $('#custAudioSource').value || '',
+      videoCodec: $('#custVideoCodec').value || '',
+      startApp: $('#custStartApp').value || '',
       maxFps: Number($('#custMaxFps').value) || 30,
       maxSize: Number($('#custMaxSize').value) || 0,
       bitrateMbps: Number($('#custBitrate').value) || 4,
@@ -124,7 +129,14 @@
     $('#custStayAwake').checked = !!c.stayAwake;
     $('#custNoAudio').checked = !!c.noAudio;
     $('#custFullscreen').checked = !!c.fullscreen;
+    $('#custKeepVdContent').checked = c.keepVdContent !== false;
+    $('#custGamepadUhid').checked = !!c.gamepadUhid;
     $('#custNewDisplay').value = c.newDisplay || '';
+    $('#custAudioSource').value = c.audioSource || '';
+    $('#custVideoCodec').value = c.videoCodec || '';
+    if (c.startApp && $('#custStartApp').querySelector(`option[value="${CSS.escape(c.startApp)}"]`)) {
+      $('#custStartApp').value = c.startApp;
+    }
     $('#custMaxFps').value = String(c.maxFps || 30);
     $('#custMaxSize').value = String(c.maxSize ?? 1280);
     $('#custBitrate').value = String(c.bitrateMbps || 4);
@@ -274,6 +286,14 @@
     gnTag.classList.toggle('running', gnRunning);
     $('#startGnirehtetBtn').classList.toggle('hidden', gnRunning);
     $('#stopGnirehtetBtn').classList.toggle('hidden', !gnRunning);
+
+    const recRunning = !!d.process?.recordingRunning;
+    const recBtn = $('#recordToggleBtn');
+    if (recBtn) {
+      recBtn.textContent = recRunning ? 'Stop Recording' : 'Record MP4';
+      recBtn.classList.toggle('btn-danger', recRunning);
+      recBtn.classList.toggle('btn-subtle', !recRunning);
+    }
 
     renderNotes(d.config?.quickNotes || []);
   }
@@ -515,6 +535,43 @@
         toast(res.clipboard ? 'Screenshot saved & copied to clipboard (Ctrl+V)' : `Screenshot saved: ${res.path}`, 'ok');
       } catch (err) {
         toast(err.message, 'err');
+      }
+    });
+
+    $('#recordToggleBtn')?.addEventListener('click', async () => {
+      const running = !!state.data?.process?.recordingRunning;
+      try {
+        if (running) {
+          await postJSON('/api/scrcpy/record/stop');
+          toast('Recording saved to Downloads/RelayDeck/Recordings', 'ok');
+        } else {
+          await postJSON('/api/scrcpy/record/start');
+          toast('Recording started...', 'ok');
+        }
+        await refreshState();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    });
+
+    $('#loadAppsBtn')?.addEventListener('click', async () => {
+      const btn = $('#loadAppsBtn');
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+      try {
+        const serial = state.data?.selectedSerial || '';
+        const res = await api(`/api/apps?serial=${encodeURIComponent(serial)}`);
+        const sel = $('#custStartApp');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Launch App (--start-app): None</option>' +
+          (res.apps || []).map((a) => `<option value="${esc(a.package)}">${esc(a.name)} (${esc(a.package)})</option>`).join('');
+        if (prev) sel.value = prev;
+        toast(`Loaded ${(res.apps || []).length} apps`, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Load Apps';
       }
     });
 

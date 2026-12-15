@@ -37,6 +37,7 @@ type Status struct {
 	ScrcpyRunning    bool   `json:"scrcpyRunning"`
 	ScrcpyPreset     string `json:"scrcpyPreset"`
 	GnirehtetRunning bool   `json:"gnirehtetRunning"`
+	RecordingRunning bool   `json:"recordingRunning"`
 }
 
 type logRing struct {
@@ -82,6 +83,9 @@ type Manager struct {
 	scrcpyDone   chan struct{}
 	scrcpyPreset string
 
+	recordCmd  *exec.Cmd
+	recordDone chan struct{}
+
 	gnirehtetCmd  *exec.Cmd
 	gnirehtetDone chan struct{}
 
@@ -108,6 +112,7 @@ func (m *Manager) Status() Status {
 		ScrcpyRunning:    m.scrcpyCmd != nil,
 		ScrcpyPreset:     m.scrcpyPreset,
 		GnirehtetRunning: m.gnirehtetCmd != nil,
+		RecordingRunning: m.recordCmd != nil,
 	}
 }
 
@@ -149,12 +154,17 @@ func BuildScrcpyArgs(preset string, custom config.CustomPresetConfig, serial str
 		args = append(args, "-S", "-w", "--max-fps=30", "-m", "1280", "-b", "4M")
 	case "normal":
 		// Full resolution, default 60fps, audio enabled, screen active.
+	case "gaming":
+		args = append(args, "-S", "-w", "-b", "8M", "--max-fps=60")
 	case "desktop":
 		spec := adb.DetectDisplay().NewDisplaySpec
-		args = append(args, "-w", "--new-display="+spec, "-f")
+		args = append(args, "-w", "--new-display="+spec, "-f", "--no-vd-destroy-content")
 	case "custom":
 		if custom.NewDisplay != "" {
 			args = append(args, "--new-display="+custom.NewDisplay)
+		}
+		if custom.KeepVDContent {
+			args = append(args, "--no-vd-destroy-content")
 		}
 		if custom.Fullscreen {
 			args = append(args, "-f")
@@ -176,6 +186,17 @@ func BuildScrcpyArgs(preset string, custom config.CustomPresetConfig, serial str
 		}
 		if custom.NoAudio {
 			args = append(args, "--no-audio")
+		} else if custom.AudioSource != "" {
+			args = append(args, "--audio-source="+custom.AudioSource)
+		}
+		if custom.VideoCodec != "" {
+			args = append(args, "--video-codec="+custom.VideoCodec)
+		}
+		if custom.GamepadUHID {
+			args = append(args, "--gamepad=uhid")
+		}
+		if custom.StartApp != "" {
+			args = append(args, "--start-app="+custom.StartApp)
 		}
 	}
 	return args
@@ -347,8 +368,71 @@ func (m *Manager) StopGnirehtet(tools adb.ToolPaths) {
 	m.appLogs.add("Internet USB (gnirehtet) dimatikan")
 }
 
-// Shutdown stops scrcpy and optionally stops gnirehtet when RelayDeck exits.
+// StartRecording launches `scrcpy --record` to capture MP4 video + audio into outDir.
+func (m *Manager) StartRecording(tools adb.ToolPaths, serial, outDir string) (string, error) {
+	if tools.Scrcpy == "" {
+		return "", errors.New("scrcpy.exe not found")
+	}
+	m.StopRecording()
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		return "", err
+	}
+	outPath := filepath.Join(outDir, "RelayDeck_"+time.Now().Format("20060102_150405")+".mp4")
+	args := []string{"--no-window", "--record=" + outPath}
+	if serial != "" {
+		args = append([]string{"-s", serial}, args...)
+	}
+	cmd := adb.CommandHidden(context.Background(), tools.Scrcpy, args...)
+	cmd.Dir = filepath.Dir(tools.Scrcpy)
+	cmd.Env = toolEnv(tools)
+	if err := cmd.Start(); err != nil {
+		return "", err
+	}
+	done := make(chan struct{})
+	m.mu.Lock()
+	m.recordCmd = cmd
+	m.recordDone = done
+	m.mu.Unlock()
+	m.appLogs.add("Recording started: " + outPath)
+	go func() {
+		_ = cmd.Wait()
+		m.mu.Lock()
+		if m.recordCmd == cmd {
+			m.recordCmd = nil
+			m.recordDone = nil
+		}
+		m.mu.Unlock()
+		m.appLogs.add("Recording saved: " + outPath)
+		close(done)
+	}()
+	return outPath, nil
+}
+
+// StopRecording stops the active scrcpy recording process cleanly.
+func (m *Manager) StopRecording() {
+	m.mu.Lock()
+	cmd := m.recordCmd
+	done := m.recordDone
+	m.mu.Unlock()
+	if cmd == nil {
+		return
+	}
+	if cmd.Process != nil {
+		_ = cmd.Process.Signal(os.Interrupt)
+		time.Sleep(300 * time.Millisecond)
+		_ = cmd.Process.Kill()
+	}
+	if done != nil {
+		select {
+		case <-done:
+		case <-time.After(1500 * time.Millisecond):
+		}
+	}
+}
+
+// Shutdown stops scrcpy, recording, and optionally stops gnirehtet when RelayDeck exits.
 func (m *Manager) Shutdown(tools adb.ToolPaths, autoStopGnirehtet bool) {
+	m.StopRecording()
 	m.stopScrcpyInternal()
 	if autoStopGnirehtet {
 		m.StopGnirehtet(tools)

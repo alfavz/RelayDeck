@@ -815,3 +815,55 @@ func (c *Client) ConnectWireless(ctx context.Context, adbPath, addr string) (str
 	}
 	return strings.TrimSpace(out), nil
 }
+
+// AppEntry represents an installed Android app reported by `scrcpy --list-apps`.
+type AppEntry struct {
+	Name    string `json:"name"`
+	Package string `json:"package"`
+}
+
+// ListApps queries installed launchable apps via `scrcpy --list-apps`.
+func (c *Client) ListApps(ctx context.Context, scrcpyPath, serial string) ([]AppEntry, error) {
+	if scrcpyPath == "" {
+		return nil, errors.New("scrcpy.exe not found")
+	}
+	args := []string{"--list-apps"}
+	if serial != "" {
+		args = append([]string{"-s", serial}, args...)
+	}
+	cmd := CommandHidden(ctx, scrcpyPath, args...)
+	cmd.Dir = filepath.Dir(scrcpyPath)
+	cmd.WaitDelay = 500 * time.Millisecond
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("failed to list apps: %v %s", err, strings.TrimSpace(stderr.String()))
+	}
+	return ParseScrcpyApps(stdout.String()), nil
+}
+
+// ParseScrcpyApps parses `scrcpy --list-apps` output lines (` * App Name   com.pkg`).
+func ParseScrcpyApps(out string) []AppEntry {
+	var apps []AppEntry
+	for _, raw := range strings.Split(strings.ReplaceAll(out, "\r\n", "\n"), "\n") {
+		line := strings.TrimSpace(raw)
+		if !strings.HasPrefix(line, "* ") && !strings.HasPrefix(line, "- ") {
+			continue
+		}
+		body := strings.TrimSpace(line[2:])
+		lastSpace := strings.LastIndexAny(body, " \t")
+		if lastSpace <= 0 {
+			continue
+		}
+		name := strings.TrimSpace(body[:lastSpace])
+		pkg := strings.TrimSpace(body[lastSpace+1:])
+		if name != "" && strings.Contains(pkg, ".") {
+			apps = append(apps, AppEntry{Name: name, Package: pkg})
+		}
+	}
+	sort.Slice(apps, func(i, j int) bool {
+		return strings.ToLower(apps[i].Name) < strings.ToLower(apps[j].Name)
+	})
+	return apps
+}
