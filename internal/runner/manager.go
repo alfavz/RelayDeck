@@ -150,7 +150,8 @@ func BuildScrcpyArgs(preset string, custom config.CustomPresetConfig, serial str
 	case "normal":
 		// Full resolution, default 60fps, audio enabled, screen active.
 	case "desktop":
-		args = append(args, "-w", "--new-display=1280x720", "-f")
+		spec := adb.DetectDisplay().NewDisplaySpec
+		args = append(args, "-w", "--new-display="+spec, "-f")
 	case "custom":
 		if custom.NewDisplay != "" {
 			args = append(args, "--new-display="+custom.NewDisplay)

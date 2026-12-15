@@ -56,8 +56,9 @@ type StatePayload struct {
 	SelectedSerial string         `json:"selectedSerial"`
 	Telemetry      *adb.Telemetry `json:"telemetry"`
 	LastPollErr    string         `json:"lastPollErr"`
-	Process        runner.Status  `json:"process"`
-	Config         config.Config  `json:"config"`
+	Process        runner.Status      `json:"process"`
+	Config         config.Config      `json:"config"`
+	Display        adb.DisplayProfile `json:"display"`
 }
 
 // New constructs a Server and runs initial tool discovery.
@@ -282,6 +283,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		LastPollErr:    s.lastPollErr,
 		Process:        s.mgr.Status(),
 		Config:         s.store.Get(),
+		Display:        adb.DetectDisplay(),
 	}
 	s.mu.RUnlock()
 	writeJSON(w, http.StatusOK, payload)

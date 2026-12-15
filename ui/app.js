@@ -136,6 +136,9 @@
 
     const activePreset = d.process?.scrcpyRunning ? (d.process.scrcpyPreset || d.config?.activePreset) : (state.selectedPreset || d.config?.activePreset || 'adem');
     state.selectedPreset = activePreset;
+    if (d.display?.newDisplaySpec && $('#desktopPresetMeta')) {
+      $('#desktopPresetMeta').textContent = `${d.display.newDisplaySpec} · ${d.display.scalePct}% Scale · Fullscreen (-f)`;
+    }
     $$('.preset-card').forEach((c) => c.classList.toggle('active', c.dataset.preset === activePreset));
     populateCustomPresetUI(d.config?.customPreset);
 
