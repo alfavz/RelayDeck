@@ -109,6 +109,8 @@
       screenOff: $('#custScreenOff').checked,
       stayAwake: $('#custStayAwake').checked,
       noAudio: $('#custNoAudio').checked,
+      fullscreen: $('#custFullscreen').checked,
+      newDisplay: $('#custNewDisplay').value || '',
       maxFps: Number($('#custMaxFps').value) || 30,
       maxSize: Number($('#custMaxSize').value) || 0,
       bitrateMbps: Number($('#custBitrate').value) || 4,
@@ -121,6 +123,8 @@
     $('#custScreenOff').checked = !!c.screenOff;
     $('#custStayAwake').checked = !!c.stayAwake;
     $('#custNoAudio').checked = !!c.noAudio;
+    $('#custFullscreen').checked = !!c.fullscreen;
+    $('#custNewDisplay').value = c.newDisplay || '';
     $('#custMaxFps').value = String(c.maxFps || 30);
     $('#custMaxSize').value = String(c.maxSize ?? 1280);
     $('#custBitrate').value = String(c.bitrateMbps || 4);
@@ -480,7 +484,13 @@
     $('#enableTcpipBtn').addEventListener('click', async () => {
       try {
         const res = await postJSON('/api/device/action', { action: 'tcpip' });
-        if (res.addr) $('#wirelessAddrInput').value = res.addr;
+        if (res.addr) {
+          $('#wirelessAddrInput').value = res.addr;
+          await postJSON('/api/device/action', { action: 'connect-wireless', addr: res.addr });
+          toast(`Wireless ADB connected at ${res.addr} — you can unplug USB now`, 'ok');
+          await refreshState();
+          return;
+        }
         toast(res.message || 'Port 5555 enabled', 'ok');
       } catch (err) {
         toast(err.message, 'err');

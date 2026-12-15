@@ -149,7 +149,15 @@ func BuildScrcpyArgs(preset string, custom config.CustomPresetConfig, serial str
 		args = append(args, "-S", "-w", "--max-fps=30", "-m", "1280", "-b", "4M")
 	case "normal":
 		// Full resolution, default 60fps, audio enabled, screen active.
+	case "desktop":
+		args = append(args, "-w", "--new-display=1280x720", "-f")
 	case "custom":
+		if custom.NewDisplay != "" {
+			args = append(args, "--new-display="+custom.NewDisplay)
+		}
+		if custom.Fullscreen {
+			args = append(args, "-f")
+		}
 		if custom.ScreenOff {
 			args = append(args, "-S")
 		}

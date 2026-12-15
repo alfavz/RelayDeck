@@ -13,12 +13,14 @@ import (
 
 // CustomPresetConfig stores custom scrcpy mirror flags selected by the user.
 type CustomPresetConfig struct {
-	ScreenOff   bool `json:"screenOff"`
-	StayAwake   bool `json:"stayAwake"`
-	NoAudio     bool `json:"noAudio"`
-	MaxFPS      int  `json:"maxFps"`
-	MaxSize     int  `json:"maxSize"`
-	BitrateMbps int  `json:"bitrateMbps"`
+	ScreenOff   bool   `json:"screenOff"`
+	StayAwake   bool   `json:"stayAwake"`
+	NoAudio     bool   `json:"noAudio"`
+	Fullscreen  bool   `json:"fullscreen"`
+	NewDisplay  string `json:"newDisplay"`
+	MaxFPS      int    `json:"maxFps"`
+	MaxSize     int    `json:"maxSize"`
+	BitrateMbps int    `json:"bitrateMbps"`
 }
 
 // QuickNote represents a locally saved URL or text snippet sent to/from the phone.
@@ -112,7 +114,7 @@ func normalize(c Config) Config {
 		c.Theme = def.Theme
 	}
 	switch c.ActivePreset {
-	case "adem", "seimbang", "normal", "custom":
+	case "adem", "seimbang", "normal", "desktop", "custom":
 	default:
 		c.ActivePreset = def.ActivePreset
 	}

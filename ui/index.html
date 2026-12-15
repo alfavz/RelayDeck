@@ -200,6 +200,14 @@
                 </div>
                 <span class="preset-meta mono">60 fps · Native Res · Audio On</span>
               </button>
+
+              <button class="preset-card" data-preset="desktop">
+                <div class="preset-title-row">
+                  <span class="preset-title">Desktop 16:9 (Fullscreen)</span>
+                  <span class="preset-tag">No Black Bars</span>
+                </div>
+                <span class="preset-meta mono">--new-display=1280x720 · Fullscreen (-f) · scrcpy 3.0+</span>
+              </button>
             </div>
 
             <details class="custom-box" id="customPresetDetails">
@@ -208,7 +216,15 @@
                 <label class="check-row"><input type="checkbox" id="custScreenOff" checked /><span>Turn phone screen off (-S)</span></label>
                 <label class="check-row"><input type="checkbox" id="custStayAwake" checked /><span>Stay awake on USB (-w)</span></label>
                 <label class="check-row"><input type="checkbox" id="custNoAudio" checked /><span>Disable audio (--no-audio)</span></label>
+                <label class="check-row"><input type="checkbox" id="custFullscreen" /><span>Start fullscreen (-f)</span></label>
                 <div class="field-row">
+                  <label>Virtual Display
+                    <select id="custNewDisplay" class="input">
+                      <option value="">Off</option>
+                      <option value="1280x720">1280x720 (16:9)</option>
+                      <option value="1920x1080">1920x1080 (16:9)</option>
+                    </select>
+                  </label>
                   <label>Max FPS
                     <select id="custMaxFps" class="input">
                       <option value="15">15 fps</option>
